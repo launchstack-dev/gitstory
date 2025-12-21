@@ -107,7 +107,7 @@ export const fetchUserStory = async (username: string, token?: string): Promise<
         const MAX_ITEMS = 1000;
 
         while (currentUrl && allData.length < MAX_ITEMS) {
-            const response = await fetch(currentUrl, { headers });
+            const response: Response = await fetch(currentUrl, { headers });
             if (!response.ok) {
                 console.warn(`Failed to fetch from ${currentUrl}: ${response.status}`);
                 break;
