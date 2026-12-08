@@ -18,6 +18,7 @@ import TopicsSlide from "./slides/TopicsSlide";
 import CommunitySlide from "./slides/CommunitySlide";
 import ArchetypeSlide from "./slides/ArchetypeSlide";
 import StreakSlide from "./slides/StreakSlide";
+import SpendSlide from "./slides/SpendSlide";
 import { Button } from "./ui/button";
 import { AnimatedThemeToggler } from "./custom/animated-theme-toggler";
 import { Skeleton } from "./ui/skeleton";
@@ -30,7 +31,7 @@ interface StoryViewProps {
 
 const SLIDE_DURATION = 10 * 1000; // 10 seconds per slide
 
-const slides = [
+const ALL_SLIDES: { id: string; component: React.ComponentType<{ data: GitStoryData; isActive: boolean }>; when?: (d: GitStoryData) => boolean }[] = [
   { id: "intro", component: IntroSlide },
   { id: "stats", component: StatsSlide },
   { id: "streak", component: StreakSlide },
@@ -41,11 +42,13 @@ const slides = [
   { id: "topics", component: TopicsSlide },
   { id: "repos", component: ReposSlide },
   { id: "community", component: CommunitySlide },
+  { id: "spend", component: SpendSlide, when: (d) => !!d.spend },
   { id: "archetype", component: ArchetypeSlide },
   { id: "outro", component: OutroSlide },
 ];
 
 export default function StoryView({ data }: StoryViewProps) {
+  const slides = useMemo(() => ALL_SLIDES.filter((x) => !x.when || x.when(data)), [data]);
   const isMobile = useIsMobile();
   const [slideParam, setSlideParam] = useQueryState(
     "slide",
@@ -64,7 +67,7 @@ export default function StoryView({ data }: StoryViewProps) {
   const currentIndex = useMemo(() => {
     const index = slides.findIndex((slide) => slide.id === slideParam);
     return index >= 0 ? index : 0;
-  }, [slideParam]);
+  }, [slideParam, slides]);
 
   // Update the URL when changing slides
   const setCurrentIndex = useCallback(

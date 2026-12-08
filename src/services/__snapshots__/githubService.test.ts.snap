@@ -1,0 +1,277 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`public user 1`] = `
+{
+  "archetype": "The Quality Guardian",
+  "avatarUrl": "a",
+  "busiestDay": "Thursdays",
+  "community": {
+    "followers": 1,
+    "following": 2,
+    "totalRepos": 3,
+    "totalStars": 14,
+  },
+  "contributionBreakdown": {
+    "commits": 14,
+    "issues": 2,
+    "prs": 4,
+    "reviews": 4,
+  },
+  "contributions": [
+    {
+      "count": 3,
+      "date": "2025-01-01",
+    },
+    {
+      "count": 5,
+      "date": "2025-01-02",
+    },
+    {
+      "count": 2,
+      "date": "2025-01-03",
+    },
+    {
+      "count": 0,
+      "date": "2025-01-05",
+    },
+    {
+      "count": 4,
+      "date": "2025-01-06",
+    },
+  ],
+  "joinedAt": "2020-01-01T00:00:00Z",
+  "longestStreak": 3,
+  "productivity": {
+    "peakHour": 22,
+    "timeOfDay": "Late Night",
+  },
+  "topLanguages": [
+    {
+      "color": "#3178C6",
+      "count": 2,
+      "name": "TypeScript",
+      "percentage": 67,
+    },
+    {
+      "color": "#dea584",
+      "count": 1,
+      "name": "Rust",
+      "percentage": 33,
+    },
+  ],
+  "topRepo": {
+    "description": "alpha desc",
+    "language": "TypeScript",
+    "name": "alpha",
+    "stars": 10,
+    "topics": [
+      "t1",
+    ],
+    "url": "https://github.com/octo/alpha",
+  },
+  "topRepos": [
+    {
+      "description": "alpha desc",
+      "language": "TypeScript",
+      "name": "alpha",
+      "stars": 10,
+      "topics": [
+        "t1",
+      ],
+      "url": "https://github.com/octo/alpha",
+    },
+    {
+      "description": "beta desc",
+      "language": "Rust",
+      "name": "beta",
+      "stars": 3,
+      "topics": [
+        "t1",
+      ],
+      "url": "https://github.com/octo/beta",
+    },
+    {
+      "description": "gamma desc",
+      "language": "TypeScript",
+      "name": "gamma",
+      "stars": 1,
+      "topics": [
+        "t1",
+      ],
+      "url": "https://github.com/octo/gamma",
+    },
+  ],
+  "totalCommits": 14,
+  "username": "octo",
+  "velocityData": [
+    {
+      "commits": 3,
+      "date": "Jan 1",
+    },
+    {
+      "commits": 5,
+      "date": "Jan 2",
+    },
+    {
+      "commits": 2,
+      "date": "Jan 3",
+    },
+    {
+      "commits": 0,
+      "date": "Jan 5",
+    },
+    {
+      "commits": 4,
+      "date": "Jan 6",
+    },
+  ],
+  "weekdayStats": [
+    0,
+    4,
+    0,
+    3,
+    5,
+    2,
+    0,
+  ],
+  "year": 2025,
+}
+`;
+
+exports[`authenticated user 1`] = `
+{
+  "archetype": "The Quality Guardian",
+  "avatarUrl": "a",
+  "busiestDay": "Thursdays",
+  "community": {
+    "followers": 1,
+    "following": 2,
+    "totalRepos": 7,
+    "totalStars": 14,
+  },
+  "contributionBreakdown": {
+    "commits": 14,
+    "issues": 2,
+    "prs": 4,
+    "reviews": 4,
+  },
+  "contributions": [
+    {
+      "count": 3,
+      "date": "2025-01-01",
+    },
+    {
+      "count": 5,
+      "date": "2025-01-02",
+    },
+    {
+      "count": 2,
+      "date": "2025-01-03",
+    },
+    {
+      "count": 0,
+      "date": "2025-01-05",
+    },
+    {
+      "count": 4,
+      "date": "2025-01-06",
+    },
+  ],
+  "joinedAt": "2020-01-01T00:00:00Z",
+  "longestStreak": 3,
+  "productivity": {
+    "peakHour": 22,
+    "timeOfDay": "Late Night",
+  },
+  "topLanguages": [
+    {
+      "color": "#3178C6",
+      "count": 2,
+      "name": "TypeScript",
+      "percentage": 67,
+    },
+    {
+      "color": "#dea584",
+      "count": 1,
+      "name": "Rust",
+      "percentage": 33,
+    },
+  ],
+  "topRepo": {
+    "description": "alpha desc",
+    "language": "TypeScript",
+    "name": "alpha",
+    "stars": 10,
+    "topics": [
+      "t1",
+    ],
+    "url": "https://github.com/octo/alpha",
+  },
+  "topRepos": [
+    {
+      "description": "alpha desc",
+      "language": "TypeScript",
+      "name": "alpha",
+      "stars": 10,
+      "topics": [
+        "t1",
+      ],
+      "url": "https://github.com/octo/alpha",
+    },
+    {
+      "description": "beta desc",
+      "language": "Rust",
+      "name": "beta",
+      "stars": 3,
+      "topics": [
+        "t1",
+      ],
+      "url": "https://github.com/octo/beta",
+    },
+    {
+      "description": "gamma desc",
+      "language": "TypeScript",
+      "name": "gamma",
+      "stars": 1,
+      "topics": [
+        "t1",
+      ],
+      "url": "https://github.com/octo/gamma",
+    },
+  ],
+  "totalCommits": 14,
+  "username": "octo",
+  "velocityData": [
+    {
+      "commits": 3,
+      "date": "Jan 1",
+    },
+    {
+      "commits": 5,
+      "date": "Jan 2",
+    },
+    {
+      "commits": 2,
+      "date": "Jan 3",
+    },
+    {
+      "commits": 0,
+      "date": "Jan 5",
+    },
+    {
+      "commits": 4,
+      "date": "Jan 6",
+    },
+  ],
+  "weekdayStats": [
+    0,
+    4,
+    0,
+    3,
+    5,
+    2,
+    0,
+  ],
+  "year": 2025,
+}
+`;
