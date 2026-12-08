@@ -51,6 +51,17 @@ export interface Language {
     community: CommunityStats;
     contributions: { date: string; count: number }[]; // Raw contribution history
     joinedAt: string; // ISO date string of when user joined GitHub
+    spend?: SpendSummary; // Present only when the user supplied token-spend exports
+  }
+
+  export interface SpendSummary {
+    totalTokens: number;
+    totalCostUsd: number;
+    peakDay: { date: string; tokens: number };
+    firstDate: string;
+    lastDate: string;
+    sources: { source: string; tokens: number; costUsd: number }[];
+    daily: { date: string; tokens: number }[];
   }
   
   export enum SlideType {
@@ -65,4 +76,4 @@ export interface Language {
     TOP_REPOS = 8, // New slide for top 5 repos
     REPO = 9,
     POSTER = 10,
-  }
+  }

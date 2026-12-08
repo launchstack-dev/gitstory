@@ -44,17 +44,16 @@ export async function generateMetadata({
   };
 }
 
-export default async function StoryPage({ params, searchParams }: PageProps) {
+export default async function StoryPage({ params }: PageProps) {
   const { githubId } = await params;
-  const { token } = await searchParams;
 
   // Fetch data on the server side
   let storyData: GitStoryData | null = null;
   let error = null;
 
   try {
-    const verifiedToken = typeof token === "string" ? token : undefined;
-    storyData = await fetchUserStory(githubId, verifiedToken);
+    // Public data only: shared links must never carry credentials.
+    storyData = await fetchUserStory(githubId);
   } catch (e) {
     console.error("Failed to fetch story data", e);
     error = e instanceof Error ? e.message : "Failed to load story";
