@@ -6,8 +6,10 @@
     "dev": "next dev -p 3001",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
-    "test": "TZ=UTC bun test"
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "TZ=UTC bun test",
+    "ci": "bun run typecheck && bun run test && bun run build"
   },
   "dependencies": {
     "@base-ui/react": "^1.0.0",

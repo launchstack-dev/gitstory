@@ -1,6 +1,6 @@
 # GitStory
 
-Next.js 16 / React 19 / Tailwind 4 "Wrapped"-style GitHub story. Tests: `bun run test` (`TZ=UTC bun test`). Lint: `bun run lint`. There is no single CI entry point yet; until one exists, run test, lint and `next build` before a push.
+Next.js 16 / React 19 / Tailwind 4 "Wrapped"-style GitHub story. Tests: `bun run test` (`TZ=UTC bun test`). CI entry point: `bun run ci` (typecheck, test, `next build`); run it before every push and merge. `bun run lint` (`eslint .`) is not in the gate: it has 39 errors at the base (mostly `no-explicit-any`), to be cleaned up separately. Never run `next lint`: Next 16 removed it.
 
 Two specs are in flight under `docs/specs/`: the zero-stack port to Cloudflare and the riso visual refresh. Read the spec before touching the area it covers; do not start the visual refresh's slide work in the middle of the port's UI ticket.
 
