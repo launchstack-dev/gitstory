@@ -32,7 +32,7 @@
     <img alt="Bun" src="https://img.shields.io/badge/Bun-Runtime-fbf0df?style=flat-square&logo=bun&logoColor=000" />
   </a>
   <img alt="License" src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square" />
-  <a href="https://gitstory.sitestash.org">
+  <a href="https://gitstory-bptw.vercel.app">
     <img alt="Live Demo" src="https://img.shields.io/badge/demo-live-success?style=flat-square" />
   </a>
 </p>
@@ -274,5 +274,5 @@ This project is a fork of the original [GitStory](https://github.com/vishkx/gits
 </p>
 
 <p align="center">
-  <a href="https://gitstory.sitestash.org">Try GitStory Now →</a>
+  <a href="https://gitstory-bptw.vercel.app">Try GitStory Now →</a>
 </p>

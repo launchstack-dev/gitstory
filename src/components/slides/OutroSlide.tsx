@@ -431,7 +431,7 @@ ${data.totalCommits.toLocaleString()} commits this year as "${data.archetype}"
                 className="w-5 h-5 md:w-6 md:h-6"
               />
               <p className="font-sans text-[10px] md:text-xs tracking-wide text-muted-foreground">
-                gitstory.sitestash.org
+                gitstory-bptw.vercel.app
               </p>
             </div>
           </div>
