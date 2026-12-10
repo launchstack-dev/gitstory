@@ -62,7 +62,7 @@ const archetypeData: Record<string, { emoji: string; tagline: string; traits: st
 
 export default function ArchetypeSlide({ data }: SlideProps) {
   const info = archetypeData[data.archetype] || archetypeData.default;
-  return <Sheet section="12 / THE SIGNATURE" title={data.archetype} subtitle={info.tagline}>
+  return <Sheet section="THE SIGNATURE" title={data.archetype} subtitle={info.tagline}>
     <div className="print-archetype">
       <span aria-hidden="true" className="print-archetype-mark">{info.emoji}</span>
       <ul className="print-topics">{info.traits.map(trait => <li key={trait}>{trait}</li>)}</ul>

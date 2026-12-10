@@ -46,9 +46,11 @@ export default function OutroSlide({ data }: SlideProps) {
     if (prepared !== mode || !card.current) return;
     // Synchronous encode and click preserve the user gesture on WebKit.
     const link = document.createElement("a");
-    link.href = card.current.toDataURL("image/png");
-    link.download = `gitstory-${data.username}.png`;
-    link.click();
+    try {
+      link.href = card.current.toDataURL("image/png");
+      link.download = `gitstory-${data.username}.png`;
+      link.click();
+    } catch { setError("Couldn’t download the print."); }
   };
 
   const copy = async () => {
@@ -68,7 +70,7 @@ export default function OutroSlide({ data }: SlideProps) {
     ["WhatsApp", `https://wa.me/?text=${text}%20${url}`, Icons.whatsapp],
   ] as const;
 
-  return <Sheet section="13 / THE COLOPHON" title={<>Take a print <em>with you.</em></>} className="print-outro">
+  return <Sheet section="THE COLOPHON" title={<>Take a print <em>with you.</em></>} className="print-outro">
     <canvas ref={card} width={CARD_WIDTH * 2} height={CARD_HEIGHT * 2} className="print-share-card"
       role="img" aria-label={`GitStory ${data.year}, @${data.username}, ${data.archetype}, ${number(data.totalCommits)} commits, top language ${data.topLanguages[0]?.name ?? "Polyglot"}, top project ${data.topRepo?.name ?? "Top Secret"}, and the complete contribution cloth`} />
     <div className="print-share-actions">

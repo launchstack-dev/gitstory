@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { fabricForYear, longestRun } from "./fabric";
+import { fabricForYear } from "./fabric";
+import { longestRun } from "./contributionRun";
 
 test("the cloth keeps leap days, missing days, and the real longest run", () => {
   const contributions = [

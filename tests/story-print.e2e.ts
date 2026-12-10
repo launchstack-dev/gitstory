@@ -27,9 +27,16 @@ for (const viewport of sizes) {
         await page.keyboard.press("ArrowLeft");
         await expectPage(page, "intro");
         const camera = page.locator(".story-fabric-camera");
+        const fixedTransform = await camera.evaluate(el => getComputedStyle(el).transform);
         await expect(camera).toHaveCSS("transition-duration", "0s");
         for (const [index, slide] of ids.entries()) {
           const content = await expectPage(page, slide);
+          await expect(camera).toHaveCSS("transform", fixedTransform);
+          if (slide === "velocity") {
+            await expect(content.getByText("Active weeks")).toBeVisible();
+            await expect(content.getByText("Weekly avg")).toBeVisible();
+          }
+          if (slide === "spend") await expect(content.getByText(/Feb 1, 2025 – Nov 24, 2025/)).toBeVisible();
           await page.evaluate(() => document.fonts.ready);
           await expect.poll(() => content.evaluate(el => +getComputedStyle(el).opacity)).toBe(1);
           const overflow = await content.evaluate(el => {
@@ -64,10 +71,11 @@ for (const viewport of sizes) {
               const c = node as HTMLCanvasElement;
               const style = getComputedStyle(c);
               const pixel = (x: number, y: number) => [...c.getContext("2d")!.getImageData(x * 2, y * 2, 1, 1).data].slice(0, 3);
-              const colors = [pixel(581, 84), pixel(598, 93), pixel(589, 90)];
+              const colors = [pixel(507, 84), pixel(524, 93), pixel(515, 90)];
+              const avatarDot = pixel(576, 96);
               const expected = [style.getPropertyValue("--print-a").trim(), style.getPropertyValue("--print-b").trim()];
               const font = style.getPropertyValue("--font-anybody").split(",")[0].trim().replace(/["']/g, "");
-              return { width: c.width, height: c.height, colors, expected,
+              return { width: c.width, height: c.height, colors, expected, avatarDot,
                 loaded: [...document.fonts].some(face => face.family.replace(/["']/g, "") === font && face.status === "loaded"),
               };
             });
@@ -75,6 +83,7 @@ for (const viewport of sizes) {
             expect([proof.width, proof.height]).toEqual([1280, 992]);
             expect(proof.loaded).toBe(true);
             expect(proof.colors.slice(0, 2)).toEqual(proof.expected.map(hex));
+            expect(proof.avatarDot).toEqual(hex(proof.expected[0]));
             expect(proof.colors[2]).not.toEqual(proof.colors[0]);
             expect(proof.colors[2]).not.toEqual(proof.colors[1]);
             await page.getByRole("button", { name: "Share", exact: true }).click();
@@ -97,6 +106,9 @@ test("empty stories keep the cloth and skip the spend leaf", async ({ page }) =>
   await expect(page.locator(".story-fabric [data-run=true]")).toHaveCount(0);
   await page.getByRole("button", { name: "Next Slide" }).click();
   await expectPage(page, "archetype");
+  await page.getByRole("button", { name: "Next Slide" }).click();
+  const outro = await expectPage(page, "outro");
+  await expect(outro.getByText("12 / THE COLOPHON")).toBeVisible();
 });
 
 test("twelve fixed type profiles make measurably different letterforms", async ({ page }, info) => {
@@ -174,4 +186,24 @@ test("pause preserves elapsed time and the story advances at ten seconds", async
   await expectPage(page, "intro");
   await page.clock.runFor(2200);
   await expect(page.locator(".print-story")).toHaveAttribute("data-story-slide", "stats");
+});
+
+test("the original side tap area advances the story", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 693 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Pause" }).click();
+  await page.mouse.click(350, 340);
+  await expectPage(page, "stats");
+  await page.mouse.click(40, 340);
+  await expectPage(page, "intro");
+});
+
+test("the share card remains downloadable if a web font fails", async ({ page }) => {
+  await page.route(/\.woff2$/, route => route.abort());
+  await page.goto("/?slide=outro");
+  await expectPage(page, "outro");
+  const button = page.getByRole("button", { name: "Download Snapshot" });
+  await expect(button).toBeEnabled();
+  const [download] = await Promise.all([page.waitForEvent("download"), button.click()]);
+  expect((await readFile((await download.path())!)).byteLength).toBeGreaterThan(10_000);
 });

@@ -15,7 +15,7 @@ const contributions = Array.from({ length: 365 }, (_, i) => ({
 
 const fixture: GitStoryData = {
   username: "open-press",
-  avatarUrl: "",
+  avatarUrl: "/fixture-avatar.svg",
   year: 2025,
   totalCommits: contributions.reduce((sum, day) => sum + day.count, 0),
   longestStreak: 38,

@@ -12,7 +12,7 @@ import { fabricForYear } from "@/lib/fabric";
 import { inkVars } from "@/lib/ink";
 import { typeProfile } from "@/lib/typeProfile";
 import Fabric, { type SlideId } from "./print/Fabric";
-import type { SlideProps } from "./print/Print";
+import { Folio, type SlideProps } from "./print/Print";
 import IntroSlide from "./slides/IntroSlide";
 import StatsSlide from "./slides/StatsSlide";
 import StreakSlide from "./slides/StreakSlide";
@@ -131,7 +131,14 @@ export default function StoryView({ data }: { data: GitStoryData }) {
       </div>
     </header>
     <Fabric cells={cells} slide={current.id} />
-    <div className="print-stage">
+    <div className="print-stage" onClick={event => {
+      if (event.defaultPrevented || event.detail === 0 ||
+        (event.target instanceof Element && event.target.closest("button, a, input, textarea, select, [role=menuitem]"))) return;
+      const frame = event.currentTarget.getBoundingClientRect();
+      const edge = frame.width * (window.matchMedia("(min-width: 768px)").matches ? 0.1 : 0.15);
+      if (event.clientX < frame.left + edge) previous();
+      else if (event.clientX > frame.right - edge) next();
+    }}>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={current.id} className="print-page" data-print-page={current.id}
           initial={reduced ? { opacity: 0 } : { opacity: 0, y: 12 }}
@@ -139,7 +146,7 @@ export default function StoryView({ data }: { data: GitStoryData }) {
           exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
           transition={{ duration: reduced ? 0.16 : 0.22, ease: reduced ? "easeOut" : t => Math.floor(t * 5) / 5 }}
         >
-          <Slide component={current.component} data={data} onNext={next} />
+          <Folio.Provider value={index + 1}><Slide component={current.component} data={data} onNext={next} /></Folio.Provider>
         </motion.div>
       </AnimatePresence>
     </div>

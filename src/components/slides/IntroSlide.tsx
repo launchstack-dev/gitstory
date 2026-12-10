@@ -3,7 +3,7 @@ import { Impression, Sheet, type SlideProps } from "@/components/print/Print";
 import { ArrowRight } from "lucide-react";
 
 export default function IntroSlide({ data, onNext }: SlideProps) {
-  return <Sheet section="01 / THE COVER" title={<>A year <em>in code.</em></>} className="print-cover">
+  return <Sheet section="THE COVER" title={<>A year <em>in code.</em></>} className="print-cover">
     <div className="print-cover-body">
       <div className="print-cover-year">
         <span className="print-label">The annual GitStory folio</span>

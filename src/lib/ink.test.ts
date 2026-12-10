@@ -128,3 +128,10 @@ test("inkVars exposes the pair and its per-theme text inks as CSS variables", ()
   expect(v["--ink-a-text-light"]).toBe(textInk(a, "light"));
   expect(v["--ink-b-text-dark"]).toBe(textInk(b, "dark"));
 });
+
+test("nearby red hues still produce two saturated inks after gamut mapping", () => {
+  const { a, b } = inkPair(langs("#b07219", "#701516"));
+  expect(hexToOklch(a).c).toBeGreaterThanOrEqual(0.12);
+  expect(hexToOklch(b).c).toBeGreaterThanOrEqual(0.12);
+  expect(hueGap(hexToOklch(a).h, hexToOklch(b).h)).toBeGreaterThanOrEqual(50);
+});

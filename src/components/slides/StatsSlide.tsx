@@ -3,7 +3,7 @@ import { typeProfile } from "@/lib/typeProfile";
 
 export default function StatsSlide({ data }: SlideProps) {
   const { width, weight } = typeProfile(data);
-  return <Sheet section="02 / THE LEDGER" title={<>The year <em>in figures.</em></>}>
+  return <Sheet section="THE LEDGER" title={<>The year <em>in figures.</em></>}>
     <div className="print-split">
       <div>
         <Impression value={data.totalCommits} />

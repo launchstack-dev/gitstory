@@ -3,7 +3,7 @@ import { Sheet, number, type SlideProps } from "@/components/print/Print";
 
 export default function ReposSlide({ data }: SlideProps) {
   const repos = data.topRepos.slice(0, 3);
-  return <Sheet section="09 / SELECTED WORK" title={<>Top <em>repositories.</em></>}>
+  return <Sheet section="SELECTED WORK" title={<>Top <em>repositories.</em></>}>
     {repos.length ? <ol className="print-repos">{repos.map((repo, index) => <li key={repo.url || index}>
       <span className="print-label print-repo-index">0{index + 1}</span>
       <div><h2>{repo.name}</h2>

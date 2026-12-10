@@ -7,7 +7,7 @@ export default function StreakSlide({ data }: SlideProps) {
   const consistency = contributions.length ? Math.round(activeDays / contributions.length * 100) : 0;
   const tier = longestStreak >= 100 ? "Legendary" : longestStreak >= 50 ? "Epic" :
     longestStreak >= 30 ? "Rare" : longestStreak >= 14 ? "Uncommon" : "Common";
-  return <Sheet section="03 / THE RUN" title={<>A thread <em>unbroken.</em></>} className="print-window-sheet">
+  return <Sheet section="THE RUN" title={<>A thread <em>unbroken.</em></>} className="print-window-sheet">
     <div className="print-window-body print-split">
       <div><Impression value={longestStreak} /><div className="print-label">Consecutive days · {tier}</div></div>
       <Ledger rows={[["Current streak", `${currentRun(contributions)} days`], ["Consistency", `${consistency}% active`]]} />

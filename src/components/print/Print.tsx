@@ -1,18 +1,20 @@
-import type { CSSProperties, ReactNode } from "react";
+import { createContext, useContext, type CSSProperties, type ReactNode } from "react";
 import type { GitStoryData } from "@/types";
 
 export type SlideProps = { data: GitStoryData; onNext?: () => void };
 export const number = (n: number) => n.toLocaleString("en-US");
-export const dateLabel = (date: string) =>
-  new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+export const dateLabel = (date: string, withYear = false) =>
+  new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: withYear ? "numeric" : undefined, timeZone: "UTC" });
+export const Folio = createContext(1);
 
 export function Sheet({ section, title, subtitle, children, className = "" }: {
   section: string; title: ReactNode; subtitle?: ReactNode; children: ReactNode; className?: string;
 }) {
+  const folio = useContext(Folio);
   return (
     <section className={`print-sheet ${className}`}>
       <header className="print-heading">
-        <div className="print-kicker"><span>{section}</span><span aria-hidden="true" className="print-register" /></div>
+        <div className="print-kicker"><span>{String(folio).padStart(2, "0")} / {section}</span><span aria-hidden="true" className="print-register" /></div>
         <h1>{title}</h1>
         {subtitle && <p>{subtitle}</p>}
       </header>

@@ -1,7 +1,7 @@
 import type { GitStoryData } from "@/types";
 
 export const PAPER = { light: "#f8efdd", dark: "#201c20" };
-export const DEFAULT_INKS = { a: "#4350b5", b: "#ac482b" };
+export const DEFAULT_INKS = { a: "#4350b5", b: "#b34b29" };
 export type PrintMode = keyof typeof PAPER;
 type Triple = [number, number, number];
 
@@ -55,6 +55,32 @@ function spot(l: number, chroma: number, h: number) {
   }).join("");
 }
 
+function hueGap(a: number, b: number) {
+  const gap = Math.abs(a - b);
+  return Math.min(gap, 360 - gap);
+}
+
+// Walk nearby lightness values first to keep the source hue. Some cyan-green
+// hues cannot reach the saturation floor in sRGB at their original lightness.
+function pigment(l: number, c: number, h: number, otherHue?: number) {
+  for (let turn = 0; turn <= 180; turn += 3) {
+    for (const offset of turn === 0 ? [0] : [turn, -turn]) {
+      const hue = (h + offset + 360) % 360;
+      if (otherHue !== undefined && hueGap(hue, otherHue) < 52) continue;
+      for (let step = 0; step <= 20; step++) {
+        for (const delta of step === 0 ? [0] : [step, -step]) {
+          const light = l + delta / 100;
+          if (light < 0.55 || light > 0.75) continue;
+          const ink = spot(light, c, hue);
+          if (hexToOklch(ink).c >= 0.12) return ink;
+        }
+      }
+    }
+  }
+  return otherHue === undefined || hueGap(hexToOklch(DEFAULT_INKS.a).h, otherHue) >= 52
+    ? DEFAULT_INKS.a : DEFAULT_INKS.b;
+}
+
 type LanguageData = Pick<GitStoryData, "topLanguages">;
 
 export function inkPair({ topLanguages }: LanguageData) {
@@ -66,12 +92,13 @@ export function inkPair({ topLanguages }: LanguageData) {
   const [first, second] = colors;
   const h = first.c > 0.005 ? first.h : hexToOklch(DEFAULT_INKS.a).h;
   const secondaryHue = second && second.c > 0.005 ? second.h : (h + 146) % 360;
-  const gap = Math.abs(h - secondaryHue);
-  const bHue = Math.min(gap, 360 - gap) < 52 ? (h + 120) % 360 : secondaryHue;
-  const clamp = (l: number) => Math.max(0.55, Math.min(0.70, l));
+  const clamp = (l: number) => Math.max(0.55, Math.min(0.74, l));
+  const firstInk = pigment(clamp(first.l), Math.max(0.125, Math.min(0.2, first.c)), h);
+  const firstHue = hexToOklch(firstInk).h;
+  const bHue = hueGap(firstHue, secondaryHue) < 52 ? (firstHue + 120) % 360 : secondaryHue;
   return {
-    a: spot(clamp(first.l), Math.max(0.125, Math.min(0.2, first.c)), h),
-    b: spot(clamp(second?.l ?? 0.61), Math.max(0.125, Math.min(0.2, second?.c ?? 0.15)), bHue),
+    a: firstInk,
+    b: pigment(clamp(second?.l ?? 0.61), Math.max(0.125, Math.min(0.2, second?.c ?? 0.15)), bHue, firstHue),
   };
 }
 

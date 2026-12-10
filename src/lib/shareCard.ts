@@ -15,6 +15,52 @@ function plate(canvas: HTMLCanvasElement) {
   return context;
 }
 
+function loadAvatar(url: string) {
+  return new Promise<HTMLImageElement | null>(resolve => {
+    if (!url) { resolve(null); return; }
+    const image = new Image();
+    const finish = (result: HTMLImageElement | null) => {
+      window.clearTimeout(timeout);
+      image.onload = image.onerror = null;
+      resolve(result);
+    };
+    const timeout = window.setTimeout(() => finish(null), 1500);
+    image.crossOrigin = "anonymous";
+    image.onload = () => finish(image);
+    image.onerror = () => finish(null);
+    image.src = url;
+  });
+}
+
+function printAvatar(context: CanvasRenderingContext2D, image: HTMLImageElement | null, initial: string, mono: string) {
+  const x = 549, y = 69, side = 58;
+  context.strokeRect(x + 0.5, y + 0.5, side, side);
+  if (image) {
+    const tile = document.createElement("canvas");
+    tile.width = tile.height = 18;
+    const sample = tile.getContext("2d");
+    try {
+      if (sample) {
+        const edge = Math.min(image.naturalWidth, image.naturalHeight);
+        sample.drawImage(image, (image.naturalWidth - edge) / 2, (image.naturalHeight - edge) / 2, edge, edge, 0, 0, 18, 18);
+        const { data } = sample.getImageData(0, 0, 18, 18);
+        for (let p = 0; p < 18 * 18; p++) {
+          const luminance = (data[p * 4] + data[p * 4 + 1] + data[p * 4 + 2]) / (3 * 255);
+          const dot = (1 - luminance) * (data[p * 4 + 3] / 255) * 2.75;
+          context.fillRect(x + 3 + (p % 18) * 2.9, y + 3 + Math.floor(p / 18) * 2.9, dot, dot);
+        }
+        return;
+      }
+    } catch {
+      // A broken or unreadable image must not block the print.
+    }
+  }
+  context.textAlign = "center";
+  context.font = `28px ${mono}`;
+  context.fillText(initial, x + side / 2, y + 39);
+  context.textAlign = "left";
+}
+
 /** Preview and export use the same two transparent ink plates. No DOM capture or foreignObject. */
 export async function drawShareCard(canvas: HTMLCanvasElement, data: GitStoryData, mode: PrintMode) {
   const styles = getComputedStyle(canvas);
@@ -22,12 +68,18 @@ export async function drawShareCard(canvas: HTMLCanvasElement, data: GitStoryDat
   const serif = family("--font-instrument-serif", "Georgia");
   const mono = family("--font-space-mono", "monospace");
   const sans = family("--font-anybody", "sans-serif");
-  const serifFont = `italic 46px ${serif}`, heroFont = `750 83px ${sans}`, monoFont = `17px ${mono}`;
-  await Promise.all([
-    document.fonts.load(serifFont, `@${data.username}`),
-    document.fonts.load(heroFont, "0123456789,"),
-    document.fonts.load(monoFont, "GITSTORY 0123456789"),
+  const avatarPromise = loadAvatar(data.avatarUrl);
+  const fontReady = await Promise.allSettled([
+    document.fonts.load(`italic 46px ${serif}`, `@${data.username}`),
+    document.fonts.load(`750 83px ${sans}`, "0123456789,"),
+    document.fonts.load(`17px ${mono}`, "GITSTORY 0123456789"),
   ]);
+  const available = (index: number, family: string, fallback: string) => fontReady[index].status === "fulfilled" ? family : fallback;
+  const serifFace = available(0, serif, "Georgia");
+  const monoFace = available(2, mono, "monospace");
+  const serifFont = `italic 46px ${serifFace}`;
+  const heroFont = `750 83px ${available(1, sans, "sans-serif")}`;
+  const monoFont = `17px ${monoFace}`;
   const a = document.createElement("canvas"), b = document.createElement("canvas");
   const first = plate(a), second = plate(b);
   const pair = inkPair(data), paper = PAPER[mode];
@@ -43,30 +95,31 @@ export async function drawShareCard(canvas: HTMLCanvasElement, data: GitStoryDat
 
   first.fillStyle = inkA;
   second.fillStyle = inkB;
+  first.strokeStyle = inkA;
   text(first, `GITSTORY / ${data.year} EDITION`, 32, 39, monoFont);
-  first.fillRect(579, 82, 12, 12);
-  second.fillRect(588, 85, 12, 12);
+  first.fillRect(505, 82, 12, 12);
+  second.fillRect(514, 85, 12, 12);
   rule(first, 55);
-  text(first, `@${data.username}`, 32, 102, serifFont, 530);
+  text(first, `@${data.username}`, 32, 102, serifFont, 454);
+  printAvatar(first, await avatarPromise, data.username[0]?.toUpperCase() ?? "?", monoFace);
   text(first, data.archetype, 32, 128, monoFont);
-  if (data.joinedAt) {
-    const date = new Date(data.joinedAt);
-    const joined = Number.isFinite(+date) ? date.getUTCFullYear() : "";
-    if (joined) {
-      first.textAlign = "right";
-      text(first, `SINCE ${joined}`, 608, 39, monoFont);
-      first.textAlign = "left";
-    }
+  const joined = Date.parse(data.joinedAt);
+  if (Number.isFinite(joined)) {
+    const elapsed = Math.max(0, Math.floor((Date.now() - joined) / 86_400_000));
+    const years = Math.floor(elapsed / 365), days = elapsed % 365;
+    first.textAlign = "right";
+    text(first, `JOINED ${years ? `${years}Y ` : ""}${days}D AGO`, 608, 39, monoFont, 280);
+    first.textAlign = "left";
   }
   const total = data.totalCommits.toLocaleString("en-US");
   text(first, total, 31, 219, heroFont, 350);
   text(second, total, 34, 220, heroFont, 350);
   text(first, "COMMITS", 36, 249, monoFont);
   text(first, "TOP LANGUAGE", 402, 160, monoFont, 203);
-  text(second, data.topLanguages[0]?.name ?? "Polyglot", 402, 186, `italic 29px ${serif}`, 203);
+  text(second, data.topLanguages[0]?.name ?? "Polyglot", 402, 186, `italic 29px ${serifFace}`, 203);
   text(first, "TOP PROJECT", 402, 218, monoFont, 203);
   const repo = data.topRepo;
-  text(second, repo?.name || "Top Secret", 402, 246, `italic 28px ${serif}`, 203);
+  text(second, repo?.name || "Top Secret", 402, 246, `italic 28px ${serifFace}`, 203);
   if (repo?.stars > 0) text(first, `${repo.stars.toLocaleString("en-US")} stars`, 402, 268, monoFont, 203);
 
   const weaveScale = 576 / FABRIC_WIDTH;

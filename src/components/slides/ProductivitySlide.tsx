@@ -4,7 +4,7 @@ export default function ProductivitySlide({ data }: SlideProps) {
   const { productivity, busiestDay, weekdayStats, longestStreak } = data;
   const hour = productivity.peakHour;
   const persona = productivity.timeOfDay === "Late Night" ? "Night Owl" : productivity.timeOfDay === "Morning" ? "Early Bird" : productivity.timeOfDay === "Evening" ? "Evening Coder" : "Power Coder";
-  return <Sheet section="05 / THE RHYTHM" title={<>When <em>inspiration strikes.</em></>} subtitle={persona}>
+  return <Sheet section="THE RHYTHM" title={<>When <em>inspiration strikes.</em></>} subtitle={persona}>
     <div className="print-split">
       <Ledger rows={[
         ["Peak time", `${productivity.timeOfDay} · ~${hour}:00`],

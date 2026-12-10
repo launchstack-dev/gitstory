@@ -10,7 +10,7 @@ export default function LanguagesSlide({ data }: SlideProps) {
   const languages = [...data.topLanguages].sort((a, b) => b.percentage - a.percentage).slice(0, 5);
   const topics = [...new Set(data.topRepos.flatMap(repo => repo.topics))]
     .filter(topic => !languages.some(lang => lang.name.toLowerCase() === topic.toLowerCase())).slice(0, 10);
-  return <Sheet section="07 / THE INKS" title={<>Your <em>craft.</em></>} subtitle={quips[languages[0]?.name] ?? "Master of Many"}>
+  return <Sheet section="THE INKS" title={<>Your <em>craft.</em></>} subtitle={quips[languages[0]?.name] ?? "Master of Many"}>
     <div className="print-split">
       <div>
         <div className="print-ink-stack" aria-label="Language proportions" role="img">
