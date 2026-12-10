@@ -1,8 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, Inter_Tight, Space_Mono } from "next/font/google";
+import { Anybody, Instrument_Serif, Inter_Tight, Space_Mono } from "next/font/google";
 import "./globals.css";
+import "./print.css";
 import { Providers } from "@/context/providers";
 import { siteConfig } from "@/lib/config";
+
+const anybody = Anybody({
+  weight: "variable",
+  axes: ["wdth"],
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-anybody",
+  preload: false,
+});
 
 // Configure fonts using Next.js font optimization
 const instrumentSerif = Instrument_Serif({
@@ -146,7 +156,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${instrumentSerif.variable} ${interTight.variable} ${spaceMono.variable}`}
+      className={`${instrumentSerif.variable} ${interTight.variable} ${spaceMono.variable} ${anybody.variable}`}
       suppressHydrationWarning
     >
       <head>
