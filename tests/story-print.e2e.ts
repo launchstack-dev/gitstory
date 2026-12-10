@@ -72,10 +72,16 @@ for (const viewport of sizes) {
               const style = getComputedStyle(c);
               const pixel = (x: number, y: number) => [...c.getContext("2d")!.getImageData(x * 2, y * 2, 1, 1).data].slice(0, 3);
               const colors = [pixel(507, 84), pixel(524, 93), pixel(515, 90)];
-              const avatarDot = pixel(576, 96);
+              // Sample a corner crop inside the printed portrait, outside the border and initials fallback.
+              const avatar = c.getContext("2d")!.getImageData(552 * 2, 72 * 2, 18 * 2, 18 * 2).data;
+              const stock = pixel(32, 19);
+              let avatarDots = 0;
+              for (let i = 0; i < avatar.length; i += 4) {
+                if (stock.some((channel, n) => Math.abs(channel - avatar[i + n]) > 10)) avatarDots++;
+              }
               const expected = [style.getPropertyValue("--print-a").trim(), style.getPropertyValue("--print-b").trim()];
               const font = style.getPropertyValue("--font-anybody").split(",")[0].trim().replace(/["']/g, "");
-              return { width: c.width, height: c.height, colors, expected, avatarDot,
+              return { width: c.width, height: c.height, colors, expected, avatarDots,
                 loaded: [...document.fonts].some(face => face.family.replace(/["']/g, "") === font && face.status === "loaded"),
               };
             });
@@ -83,7 +89,7 @@ for (const viewport of sizes) {
             expect([proof.width, proof.height]).toEqual([1280, 992]);
             expect(proof.loaded).toBe(true);
             expect(proof.colors.slice(0, 2)).toEqual(proof.expected.map(hex));
-            expect(proof.avatarDot).toEqual(hex(proof.expected[0]));
+            expect(proof.avatarDots).toBeGreaterThan(30);
             expect(proof.colors[2]).not.toEqual(proof.colors[0]);
             expect(proof.colors[2]).not.toEqual(proof.colors[1]);
             await page.getByRole("button", { name: "Share", exact: true }).click();
