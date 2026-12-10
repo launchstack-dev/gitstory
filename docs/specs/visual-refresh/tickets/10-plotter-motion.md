@@ -6,8 +6,8 @@
 
 **Weight:** Lite. **Decisions:** None.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] No spring physics left in slide transitions
-- [ ] With reduced motion on, transitions are cross-fades and nothing else moves
-- [ ] Arrow keys, tap zones, pause and the 10s timing behave as before
+- [x] No spring physics left in slide transitions
+- [x] With reduced motion on, transitions are cross-fades and nothing else moves
+- [x] Arrow keys, tap zones, pause and the 10s timing behave as before

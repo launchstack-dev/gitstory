@@ -6,10 +6,10 @@
 
 **Weight:** Standard. **Decisions:** None.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] No unused decorative component or dependency remains (checked by search, not by hand)
-- [ ] The browser test passes for all 13 slides (spend included with spend data) at phone and desktop sizes in light and dark
-- [ ] Screenshots from the run are saved for review and are not compared pixel by pixel
-- [ ] Bundle size before and after is reported in the PR
-- [ ] Test output and any servers started are cleaned up
+- [x] No unused decorative component or dependency remains (checked by search, not by hand)
+- [x] The browser test passes for all 13 slides (spend included with spend data) at phone and desktop sizes in light and dark
+- [x] Screenshots from the run are saved for review and are not compared pixel by pixel
+- [x] Bundle size before and after is reported in the PR
+- [x] Test output and any servers started are cleaned up

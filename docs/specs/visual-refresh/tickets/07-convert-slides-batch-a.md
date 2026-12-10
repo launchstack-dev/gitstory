@@ -6,9 +6,9 @@
 
 **Weight:** Standard. **Decisions:** None.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Each of the four slides uses ink variables, ledger rows or paper strips, and no glass cards, orbs or glow
-- [ ] Data shown on each slide is unchanged
-- [ ] No horizontal overflow or clipped text at phone and desktop sizes, light and dark
-- [ ] Small text is single-plate
+- [x] Each of the four slides uses ink variables, ledger rows or paper strips, and no glass cards, orbs or glow
+- [x] Data shown on each slide is unchanged
+- [x] No horizontal overflow or clipped text at phone and desktop sizes, light and dark
+- [x] Small text is single-plate

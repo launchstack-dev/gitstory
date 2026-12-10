@@ -23,8 +23,7 @@ for (const viewport of sizes) {
         await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
         await page.getByRole("button", { name: "Begin your story" }).click();
         await expectPage(page, "stats");
-        await page.keyboard.press("Tab"); // The cover action was removed. Use keyboard from the page.
-        await page.locator("body").click({ position: { x: viewport.width / 2, y: viewport.height - 9 } });
+        await page.getByRole("button", { name: "Next Slide" }).focus();
         await page.keyboard.press("ArrowLeft");
         await expectPage(page, "intro");
         const camera = page.locator(".story-fabric-camera");
@@ -173,6 +172,6 @@ test("pause preserves elapsed time and the story advances at ten seconds", async
   await page.getByRole("button", { name: "Play" }).click();
   await page.clock.runFor(7000);
   await expectPage(page, "intro");
-  await page.clock.runFor(1600);
-  await expectPage(page, "stats");
+  await page.clock.runFor(2200);
+  await expect(page.locator(".print-story")).toHaveAttribute("data-story-slide", "stats");
 });

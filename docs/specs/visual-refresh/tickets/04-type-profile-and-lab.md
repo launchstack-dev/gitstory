@@ -6,9 +6,13 @@
 
 **Weight:** Standard. **Decisions:** None.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] A night-owl fixture and a morning-person fixture differ by at least a set minimum in width and weight (test)
-- [ ] Output always lies inside the font's axis range, including for empty or extreme data
-- [ ] The lab page shows twelve profiles and a human can tell them apart; verdict written down
-- [ ] The lab page is removed or marked as not shipped
+- [x] A night-owl fixture and a morning-person fixture differ by at least a set minimum in width and weight (test)
+- [x] Output always lies inside the font's axis range, including for empty or extreme data
+- [x] The lab page shows twelve profiles and a human can tell them apart; verdict written down
+- [x] The lab page is removed or marked as not shipped
+
+## Answer
+
+Keep data-driven letterforms. See the [twelve-profile browser specimen](../verification.md).

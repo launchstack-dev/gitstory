@@ -6,9 +6,13 @@
 
 **Weight:** Lite (throwaway). **Decisions:** None.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The cloth renders from real contribution data for a sample user, one cell per day
-- [ ] Frame rate during a camera move is recorded on a phone or a throttled profile
-- [ ] Verdict written down: animate one group, or fall back to a static image per slide
-- [ ] The lab page is removed or marked as not shipped
+- [x] The cloth renders from real contribution data for a sample user, one cell per day
+- [x] Frame rate during a camera move is recorded on a phone or a throttled profile
+- [x] Verdict written down: animate one group, or fall back to a static image per slide
+- [x] The lab page is removed or marked as not shipped
+
+## Answer
+
+Animate one group. See the [throttled mobile-profile result](../verification.md).

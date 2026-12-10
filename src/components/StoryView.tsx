@@ -102,11 +102,15 @@ export default function StoryView({ data }: { data: GitStoryData }) {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      const target = event.target instanceof HTMLElement ? event.target : null;
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
-        (event.target instanceof HTMLElement && event.target.closest("button, a, input, textarea, select, [contenteditable], [role=menuitem]"))) return;
+        target?.closest("input, textarea, select, [contenteditable], [role=menuitem]")) return;
       if (["ArrowRight", "ArrowDown"].includes(event.key)) { event.preventDefault(); next(); }
       if (["ArrowLeft", "ArrowUp"].includes(event.key)) { event.preventDefault(); previous(); }
-      if (event.key === " ") { event.preventDefault(); setPaused(value => !value); }
+      if (event.key === " " && !target?.closest("button, a")) {
+        event.preventDefault();
+        setPaused(value => !value);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

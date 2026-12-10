@@ -6,10 +6,10 @@
 
 **Weight:** Standard. **Decisions:** ticket 03 verdict.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Every slide id has a camera entry, including the conditional spend slide
-- [ ] On the streak slide, the number of lit cells equals the streak length (test)
-- [ ] Text over the cloth is readable on every slide, light and dark
-- [ ] With reduced motion on, the cloth does not move
-- [ ] Navigation, progress bars and timing are unchanged
+- [x] Every slide id has a camera entry, including the conditional spend slide
+- [x] On the streak slide, the number of lit cells equals the streak length (test)
+- [x] Text over the cloth is readable on every slide, light and dark
+- [x] With reduced motion on, the cloth does not move
+- [x] Navigation, progress bars and timing are unchanged

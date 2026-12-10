@@ -6,9 +6,13 @@
 
 **Weight:** Lite (throwaway, not shipped). **Decisions:** None.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The exported PNG shows the two inks and a third color where they overlap, in Chromium and in WebKit
-- [ ] Custom fonts appear in the PNG, not a fallback
-- [ ] The verdict (composite or flat fallback) is written down with the evidence
-- [ ] The lab page is removed or clearly marked as not part of the shipped app
+- [x] The exported PNG shows the two inks and a third color where they overlap, in Chromium and in WebKit
+- [x] Custom fonts appear in the PNG, not a fallback
+- [x] The verdict (composite or flat fallback) is written down with the evidence
+- [x] The lab page is removed or clearly marked as not part of the shipped app
+
+## Answer
+
+Keep both plates. Render and blend on canvas, then use that same canvas for the preview and PNG. See [verification](../verification.md).

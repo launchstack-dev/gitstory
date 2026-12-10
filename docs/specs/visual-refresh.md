@@ -1,6 +1,6 @@
 # Spec: Riso-print visual refresh
 
-Status: seams approved by the owner (2026-12-07); tickets in `visual-refresh/tickets/`. Triage label when published: `ready-for-agent`.
+Status: seams approved by the owner (2026-12-07). See the [tickets](visual-refresh/tickets/) and [implementation verification](visual-refresh/verification.md).
 
 ## Problem Statement
 
@@ -55,7 +55,7 @@ Slide order, durations (10s), navigation, light/dark modes and the 9:16 mobile a
 - **Typeface profile** is one pure function from story data to width and weight values for a variable font (Anybody, width and weight axes). Values come from percentile mapping across a fixed reference set, so ordinary users spread across the range and do not all land mid-axis. A one-line legend on the slide says what the letterforms encode.
 - **Ledger layout** is a shared component: a row with label, dotted leader and value, separated by 1px rules. The stats slide is its first user, then the other slides that currently use cards. Serif italic remains for stamped totals.
 - **Motion** is stepped, with no spring physics. Reduced-motion users get a static cloth and cross-fades.
-- **Share export** keeps the current PNG-from-DOM approach for the card, but each plate is rendered separately and composited with multiply on a canvas, because foreign-object rendering with blend modes is unreliable in Safari. If the spike shows this is not good enough, fall back to a flat two-color render of the same card.
+- **Share export** draws each plate separately and composites the two on a canvas. The same canvas is shown and downloaded, which avoids browser-specific differences in foreign-object capture. The spike kept both plates. See the [verification notes](visual-refresh/verification.md).
 - **Legibility and contrast**: every generated ink pair must give at least 4.5:1 contrast for text against the paper in both themes, checked across a fixed set of about 20 real top-language pairs.
 - **Removed**: the glass cards, blur orbs, dot patterns, retro grid, meteors, border beams, shiny and scramble text effects, once no slide uses them.
 - **Fonts**: add Anybody. Keep Instrument Serif and Space Mono. Inter Tight is kept only where body text needs it.
@@ -87,5 +87,4 @@ Slide order, durations (10s), navigation, light/dark modes and the 9:16 mobile a
 - **Spikes first, before any slide is converted** (cheapest way to learn if the direction holds): (1) the per-plate canvas export in Safari; (2) the fabric with two camera positions on a throwaway page, to check phone frame rate; (3) a type test page with a dozen fixture profiles, to check the letterform differences are visible.
 - **Fallbacks if a spike fails:** export spike fails → flat two-color card. Typeface effect imperceptible → keep fixed width and weight and drop the legend; the rest of the system still stands. Fabric janky → freeze to a static image per slide.
 - **Visual reference:** the mockup built in this session (intro, stats ledger, streak with fabric, share card; light and dark) is the target. It is a scratch file and not part of the repo.
-- **Repo setup gap:** this repo has no `CLAUDE.md`, no `docs/agents/` and no issue-tracker config, so `/autopilot build` and the tracker publish step are not ready. This spec is written as a file under `docs/specs/`, matching the port spec. Run `/autopilot setup` before building from tickets.
 - **Lessons recorded:** small ghost-plate text, soft tints and heavy grain read as fuzzy. Keep ink flat, edges hard, small type single-plate.

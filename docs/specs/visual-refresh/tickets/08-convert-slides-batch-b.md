@@ -6,9 +6,9 @@
 
 **Weight:** Standard. **Decisions:** None.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Each of the six slides uses ink variables, ledger rows or paper strips, and no glass cards, orbs or glow
-- [ ] Data shown is unchanged; the spend slide still appears only with spend data
-- [ ] No horizontal overflow or clipped text at phone and desktop sizes, light and dark
-- [ ] Small text is single-plate
+- [x] Each of the six slides uses ink variables, ledger rows or paper strips, and no glass cards, orbs or glow
+- [x] Data shown is unchanged; the spend slide still appears only with spend data
+- [x] No horizontal overflow or clipped text at phone and desktop sizes, light and dark
+- [x] Small text is single-plate

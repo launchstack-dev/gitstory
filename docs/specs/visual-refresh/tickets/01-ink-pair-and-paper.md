@@ -6,10 +6,10 @@
 
 **Weight:** Standard. **Decisions:** None.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Fixtures cover: no languages, one language, two near-identical colors, very light, very dark, very dull
-- [ ] Every ink pair in a fixed set of about 20 real top-language pairs gives at least 4.5:1 text contrast on paper, in both themes (test fails the build otherwise)
-- [ ] Two people with different top languages get visibly different intro slides
-- [ ] No text under about 40px has a ghost copy, and edges are hard (no blur, no glow)
-- [ ] Existing tests still pass; slides other than intro are unchanged and still render
+- [x] Fixtures cover: no languages, one language, two near-identical colors, very light, very dark, very dull
+- [x] Every ink pair in a fixed set of about 20 real top-language pairs gives at least 4.5:1 text contrast on paper, in both themes (test fails the build otherwise)
+- [x] Two people with different top languages get visibly different intro slides
+- [x] No text under about 40px has a ghost copy, and edges are hard (no blur, no glow)
+- [x] Existing tests still pass; slides other than intro are unchanged and still render

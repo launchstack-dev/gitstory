@@ -23,7 +23,7 @@ export function Sheet({ section, title, subtitle, children, className = "" }: {
 
 export function Ledger({ rows, className = "" }: { rows: [ReactNode, ReactNode][]; className?: string }) {
   return <dl className={`print-ledger ${className}`}>{rows.map(([name, value], index) => (
-    <div key={index}><dt>{name}</dt><span aria-hidden="true" /><dd>{value}</dd></div>
+    <div key={index}><dt>{name}</dt><dd>{value}</dd></div>
   ))}</dl>;
 }
 
