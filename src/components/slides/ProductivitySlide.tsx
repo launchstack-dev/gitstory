@@ -7,7 +7,7 @@ export default function ProductivitySlide({ data }: SlideProps) {
   return <Sheet section="THE RHYTHM" title={<>When <em>inspiration strikes.</em></>} subtitle={persona}>
     <div className="print-split">
       <Ledger rows={[
-        ["Peak time", `${productivity.timeOfDay} · ~${hour}:00`],
+        ["Recent peak time", `${productivity.timeOfDay} · ~${hour}:00`],
         ["Busiest day", busiestDay],
         ["Longest run", `${longestStreak} days`],
       ]} />

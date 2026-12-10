@@ -1,5 +1,6 @@
 import { GitStoryData } from "@/types";
-import { MOCK_DATA } from "@/lib/constants";
+import { demoStory } from "@/lib/constants";
+import { currentStoryYear } from "@/lib/storyYear";
 import { buildStory, type GitHubSlice, type SpendSlice } from "@/services/story";
 
 const GITHUB_API_BASE = "https://api.github.com";
@@ -9,7 +10,7 @@ const CONTRIB_API = "https://github-contributions-api.jogruber.de/v4";
 
 // Fetch contributions + stats using GitHub GraphQL API (includes private contributions when authenticated)
 // This single call replaces: contributions API + 3 separate search API calls = saves 3 API calls!
-const fetchContributionsWithGraphQL = async (username: string, headers: HeadersInit): Promise<{
+const fetchContributionsWithGraphQL = async (username: string, headers: HeadersInit, year: number): Promise<{
     contributions: { date: string; count: number }[];
     total: Record<string, number>;
     prCount: number;
@@ -19,7 +20,7 @@ const fetchContributionsWithGraphQL = async (username: string, headers: HeadersI
     const query = `
         query($username: String!) {
             user(login: $username) {
-                contributionsCollection(from: "2025-01-01T00:00:00Z", to: "2025-12-31T23:59:59Z") {
+                contributionsCollection(from: "${year}-01-01T00:00:00Z", to: "${year}-12-31T23:59:59Z") {
                     contributionCalendar {
                         totalContributions
                         weeks {
@@ -76,7 +77,7 @@ const fetchContributionsWithGraphQL = async (username: string, headers: HeadersI
 
         return {
             contributions,
-            total: { "2025": calendar.totalContributions },
+            total: { [year]: calendar.totalContributions },
             prCount: collection.totalPullRequestContributions || 0,
             issueCount: collection.totalIssueContributions || 0,
             reviewCount: collection.totalPullRequestReviewContributions || 0
@@ -87,7 +88,7 @@ const fetchContributionsWithGraphQL = async (username: string, headers: HeadersI
     }
 };
 
-export const fetchGitHubSlice = async (username: string, token?: string): Promise<GitHubSlice> => {
+export const fetchGitHubSlice = async (username: string, token?: string, year = currentStoryYear()): Promise<GitHubSlice> => {
 
     // Helper to fetch all pages of a GitHub API endpoint
     const fetchAllPages = async (url: string, headers: HeadersInit): Promise<any[]> => {
@@ -180,8 +181,8 @@ export const fetchGitHubSlice = async (username: string, token?: string): Promis
 
         // Use GraphQL for contributions when token is provided (includes private contributions)
         const contributionsPromise: Promise<ContribData> = token
-            ? fetchContributionsWithGraphQL(username, headers)
-            : fetch(`${CONTRIB_API}/${username}?y=2025`).then(res => res.ok ? res.json() : { contributions: [], total: {} });
+            ? fetchContributionsWithGraphQL(username, headers, year)
+            : fetch(`${CONTRIB_API}/${username}?y=${year}`).then(res => res.ok ? res.json() : { contributions: [], total: {} });
 
         // Use authenticated endpoint for full repo access (includes org repos) when token is provided
         const reposEndpoint = token
@@ -202,12 +203,12 @@ export const fetchGitHubSlice = async (username: string, token?: string): Promis
             contributionsPromise,
             // Recent events for time-of-day
             fetch(`${GITHUB_API_BASE}/users/${username}/events?per_page=100`, { headers }),
-            // PRs authored in 2025
-            fetch(`${GITHUB_API_BASE}/search/issues?q=author:${username}+type:pr+created:2025-01-01..2025-12-31&per_page=1`, { headers }),
-            // Issues authored in 2025
-            fetch(`${GITHUB_API_BASE}/search/issues?q=author:${username}+type:issue+created:2025-01-01..2025-12-31&per_page=1`, { headers }),
-            // PR reviews in 2025
-            fetch(`${GITHUB_API_BASE}/search/issues?q=reviewed-by:${username}+-author:${username}+type:pr+created:2025-01-01..2025-12-31&per_page=1`, { headers })
+            // PRs authored in the selected year
+            fetch(`${GITHUB_API_BASE}/search/issues?q=author:${username}+type:pr+created:${year}-01-01..${year}-12-31&per_page=1`, { headers }),
+            // Issues authored in the selected year
+            fetch(`${GITHUB_API_BASE}/search/issues?q=author:${username}+type:issue+created:${year}-01-01..${year}-12-31&per_page=1`, { headers }),
+            // PR reviews in the selected year
+            fetch(`${GITHUB_API_BASE}/search/issues?q=reviewed-by:${username}+-author:${username}+type:pr+created:${year}-01-01..${year}-12-31&per_page=1`, { headers })
         ]);
 
         // Process responses
@@ -242,14 +243,14 @@ export const fetchGitHubSlice = async (username: string, token?: string): Promis
 export interface Account { username: string; token?: string }
 
 // One story from one or more GitHub accounts (first is the headline identity) plus optional spend.
-export const fetchStory = async (accounts: Account[], spend?: SpendSlice[]): Promise<GitStoryData> => {
-    const slices = await Promise.all(accounts.map(a => fetchGitHubSlice(a.username, a.token)));
-    return buildStory(slices, spend);
+export const fetchStory = async (accounts: Account[], spend?: SpendSlice[], year = currentStoryYear()): Promise<GitStoryData> => {
+    const slices = await Promise.all(accounts.map(a => fetchGitHubSlice(a.username, a.token, year)));
+    return buildStory(slices, spend, year);
 };
 
-export const fetchUserStory = async (username: string, token?: string): Promise<GitStoryData> => {
+export const fetchUserStory = async (username: string, token?: string, year = currentStoryYear()): Promise<GitStoryData> => {
     if (username.toLowerCase() === 'demo') {
-        return new Promise((resolve) => setTimeout(() => resolve(MOCK_DATA), 1500));
+        return new Promise((resolve) => setTimeout(() => resolve(demoStory(year)), 1500));
     }
-    return fetchStory([{ username, token }]);
+    return fetchStory([{ username, token }], undefined, year);
 };

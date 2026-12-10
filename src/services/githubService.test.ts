@@ -26,8 +26,8 @@ const repo = (name: string, stars: number, language: string) => ({
   fork: false,
 });
 
-function stubGitHub() {
-  const days = ["2025-01-01", "2025-01-02", "2025-01-03", "2025-01-05", "2025-01-06"];
+function stubGitHub(year = 2025) {
+  const days = [1, 2, 3, 5, 6].map(day => `${year}-01-0${day}`);
   const counts = [3, 5, 2, 0, 4];
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
@@ -48,7 +48,7 @@ function stubGitHub() {
         },
       });
     if (url.includes("jogruber"))
-      return json({ contributions: days.map((date, i) => ({ date, count: counts[i] })), total: { "2025": 14 } });
+      return json({ contributions: days.map((date, i) => ({ date, count: counts[i] })), total: { [year]: 14 } });
     if (url.endsWith("/user"))
       return json({ login: "octo", avatar_url: "a", followers: 1, following: 2, public_repos: 3, total_private_repos: 4, created_at: "2020-01-01T00:00:00Z" });
     if (url.includes("/users/octo/events"))
@@ -64,15 +64,56 @@ function stubGitHub() {
 
 test("public user", async () => {
   stubGitHub();
-  expect(await fetchUserStory("octo")).toMatchSnapshot();
+  expect(await fetchUserStory("octo", undefined, 2025)).toMatchSnapshot();
 });
 
 test("authenticated user", async () => {
   stubGitHub();
-  expect(await fetchUserStory("octo", "tok")).toMatchSnapshot();
+  expect(await fetchUserStory("octo", "tok", 2025)).toMatchSnapshot();
 });
 
 test("demo user returns mock data", async () => {
   const d = await fetchUserStory("demo");
   expect(d.username).toBe("creative-dev");
+});
+
+test("default public story requests the current edition", async () => {
+  const year = new Date().getUTCFullYear();
+  stubGitHub(year);
+  const base = globalThis.fetch;
+  const requests: string[] = [];
+  globalThis.fetch = (async (input, init) => {
+    requests.push(String(input));
+    return base(input, init);
+  }) as typeof fetch;
+  const story = await fetchUserStory("octo");
+  expect(story.year).toBe(year);
+  expect(story.totalCommits).toBe(14);
+  expect(story.contributions[0]?.date).toBe(`${year}-01-01`);
+  expect(requests).toContain(`https://github-contributions-api.jogruber.de/v4/octo?y=${year}`);
+  expect(requests.filter(url => url.includes("search/issues"))).toHaveLength(3);
+  expect(requests.filter(url => url.includes("search/issues")).every(url => url.includes(`created:${year}-01-01..${year}-12-31`))).toBe(true);
+});
+
+test("demo defaults to the current edition, including its activity dates", async () => {
+  const story = await fetchUserStory("demo");
+  const year = new Date().getUTCFullYear();
+  expect(story.year).toBe(year);
+  expect(story.contributions[0]?.date).toBe(`${year}-01-01`);
+  expect(story.contributions.at(-1)?.date).toBe(`${year}-12-31`);
+});
+
+test("an explicitly selected historical year bounds the authenticated contribution query", async () => {
+  stubGitHub(2024);
+  const base = globalThis.fetch;
+  let graphQL = "";
+  globalThis.fetch = (async (input, init) => {
+    if (String(input).endsWith("/graphql")) graphQL = String(init?.body ?? "");
+    return base(input, init);
+  }) as typeof fetch;
+  const story = await fetchUserStory("octo", "test-token", 2024);
+  expect(story.year).toBe(2024);
+  expect(story.totalCommits).toBe(14);
+  expect(graphQL).toContain("2024-01-01T00:00:00Z");
+  expect(graphQL).toContain("2024-12-31T23:59:59Z");
 });
