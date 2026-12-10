@@ -93,7 +93,10 @@ for (const viewport of sizes) {
             expect(proof.colors[2]).not.toEqual(proof.colors[0]);
             expect(proof.colors[2]).not.toEqual(proof.colors[1]);
             await page.getByRole("button", { name: "Share", exact: true }).click();
-            await expect(page.getByRole("menuitem", { name: "Reddit" })).toHaveAttribute("href", /reddit\.com\/submit\?url=/);
+            const reddit = page.getByRole("menuitem", { name: "Reddit" });
+            await expect(reddit).toHaveAttribute("href", /reddit\.com\/submit\?url=/);
+            const shared = new URL(new URL((await reddit.getAttribute("href"))!).searchParams.get("url")!);
+            expect(shared.searchParams.get("year")).toBe("2025");
             await page.keyboard.press("Escape");
           }
           if (["intro", "stats", "streak", "outro"].includes(slide)) await page.screenshot({ path: info.outputPath(`${slide}.png`) });
@@ -219,4 +222,20 @@ test("the share card remains downloadable if a web font fails", async ({ page })
   await expect(button).toBeEnabled();
   const [download] = await Promise.all([page.waitForEvent("download"), button.click()]);
   expect((await readFile((await download.path())!)).byteLength).toBeGreaterThan(10_000);
+});
+
+test("wide million-scale stars stay clear of the Community ledger", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 900 });
+  await page.goto("/?wide=1&slide=community");
+  const content = await expectPage(page, "community");
+  await page.evaluate(() => document.fonts.ready);
+  await expect(content.locator(".print-impression-face")).toHaveText("1,203,754");
+  const bounds = await content.evaluate(el => {
+    const face = el.querySelector(".print-impression-face")!;
+    const ledger = el.querySelector(".print-ledger")!;
+    const ink = document.createRange();
+    ink.selectNodeContents(face);
+    return { headlineRight: ink.getBoundingClientRect().right, ledgerLeft: ledger.getBoundingClientRect().left };
+  });
+  expect(bounds.headlineRight + 2).toBeLessThanOrEqual(bounds.ledgerLeft);
 });

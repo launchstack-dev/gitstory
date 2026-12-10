@@ -8,6 +8,7 @@ import { Sheet, number, type SlideProps } from "@/components/print/Print";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Icons } from "@/components/custom/icons";
 import { siteConfig } from "@/lib/config";
+import { storyPath } from "@/lib/storyYear";
 import { CARD_HEIGHT, CARD_WIDTH, drawShareCard } from "@/lib/shareCard";
 
 export default function OutroSlide({ data }: SlideProps) {
@@ -17,7 +18,7 @@ export default function OutroSlide({ data }: SlideProps) {
   const [prepared, setPrepared] = useState<typeof mode | null>(null);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
-  const shareUrl = `${siteConfig.url}/${data.username}`;
+  const shareUrl = new URL(storyPath(data.username, data.year), siteConfig.url).toString();
   const shareText = `Check out my GitHub Year in Review! 🚀\n\n${number(data.totalCommits)} commits this year as "${data.archetype}"\n\n#GitStory #GitHub`;
 
   useEffect(() => {

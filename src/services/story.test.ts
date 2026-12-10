@@ -29,7 +29,7 @@ test("merge sums contributions per day, dedupes repos, keeps first account as he
 });
 
 test("buildStory with two accounts", () => {
-  const s = buildStory([work, personal]);
+  const s = buildStory([work, personal], [], 2025);
   expect(s.username).toBe("work");
   expect(s.totalCommits).toBe(8);
   expect(s.spend).toBeUndefined();
@@ -57,7 +57,7 @@ test("parseSpend rejects bad input", () => {
 test("multiple spend sources add up and appear in the story", () => {
   const a = parseSpend("claude", JSON.stringify({ daily: [{ date: "2025-03-01", totalTokens: 100, totalCost: 1 }] }));
   const b = parseSpend("codex", JSON.stringify({ daily: [{ date: "2025-03-01", totalTokens: 50, totalCost: 2 }, { date: "2025-03-02", totalTokens: 10, totalCost: 0 }] }));
-  const { spend } = buildStory([work], [a, b]);
+  const { spend } = buildStory([work], [a, b], 2025);
   expect(spend?.totalTokens).toBe(160);
   expect(spend?.totalCostUsd).toBe(3);
   expect(spend?.peakDay).toEqual({ date: "2025-03-01", tokens: 150 });
@@ -65,6 +65,14 @@ test("multiple spend sources add up and appear in the story", () => {
 });
 
 test("the longest streak does not count an omitted contribution date as consecutive", () => {
-  const story = buildStory([slice("gapped", [["2025-01-01", 1], ["2025-01-03", 1]], [])]);
+  const story = buildStory([slice("gapped", [["2025-01-01", 1], ["2025-01-03", 1]], [])], [], 2025);
   expect(story.longestStreak).toBe(1);
+});
+
+test("the edition ignores neighboring-year dates before tallying or finding the streak", () => {
+  const story = buildStory([slice("gapped", [["2025-12-31", 100], ["2026-01-01", 2], ["2026-01-02", 3]], [])], [], 2026);
+  expect(story.year).toBe(2026);
+  expect(story.totalCommits).toBe(5);
+  expect(story.longestStreak).toBe(2);
+  expect(story.contributions.map(day => day.date)).toEqual(["2026-01-01", "2026-01-02"]);
 });

@@ -176,20 +176,28 @@
 .print-signature { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
 .print-signature [data-slot="avatar"] { width: 2.3rem; height: 2.3rem; border: 1px solid var(--print-line); background: var(--print-paper); }
 .print-signature p { margin: 0.2em 0 0; overflow-wrap: anywhere; }
+.print-cover-year, .print-split > div:has(> .print-impression) { container-type: inline-size; }
 .print-impression {
+  --impression-size: clamp(2.65rem, calc(44vw / var(--glyphs)), 6.75rem);
   position: relative;
   width: fit-content;
   max-width: 100%;
   font-family: var(--font-anybody), sans-serif;
   font-variation-settings: "wdth" var(--print-width), "wght" var(--print-weight);
   font-variant-numeric: tabular-nums;
-  font-size: clamp(2.65rem, calc(44vw / var(--glyphs)), 6.75rem);
+  /* The plate follows its column, not the viewport. Leave room for the ink offset. */
+  font-size: min(var(--impression-size), calc((100cqi - 3px) / var(--glyphs) / 0.95));
+  white-space: nowrap;
   line-height: 0.93;
   letter-spacing: -0.02em;
   isolation: isolate;
 }
 .print-impression-face { position: relative; color: var(--print-a); mix-blend-mode: var(--print-blend); }
 .print-impression-offset { position: absolute; inset: 0; white-space: nowrap; color: var(--print-b); transform: translate(1.5px, 0.5px); }
+@container (max-width: 360px) {
+  .print-impression[data-dense] .print-impression-offset { display: none; }
+  .print-impression[data-dense] .print-impression-face { mix-blend-mode: normal; }
+}
 .print-impression + .print-label { display: block; margin-top: 0.75rem; }
 .print-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(0.7rem, 4vw, 2.5rem); align-items: end; }
 .print-ledger { margin: 0; font-size: clamp(0.72rem, 1.3vw, 0.91rem); }
@@ -245,8 +253,8 @@
   .print-chrome > button span { display: none; }
   .print-cover-body, .print-split { grid-template-columns: minmax(0, 1fr); }
   .print-cover-credit { gap: 0.55rem; }
-  .print-cover .print-impression { font-size: clamp(3.5rem, 17vw, 7rem); }
-  .print-impression { font-size: clamp(2.6rem, calc(54vw / var(--glyphs)), 5.2rem); }
+  .print-cover .print-impression { --impression-size: clamp(3.5rem, 17vw, 7rem); }
+  .print-impression { --impression-size: clamp(2.6rem, calc(54vw / var(--glyphs)), 5.2rem); }
   .print-cover .print-heading { margin-bottom: 1.55rem; }
   .print-repos .print-action span { display: none; }
   .print-repos .print-action { min-height: 1.75rem; padding: 0.2rem 0.27rem; }

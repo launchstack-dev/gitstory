@@ -8,6 +8,7 @@ import {
 } from "@/services/scoringAlgorithms";
 
 import { longestRun } from "@/lib/contributionRun";
+import { currentStoryYear } from "@/lib/storyYear";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- raw GitHub REST payloads are untyped */
 
@@ -90,18 +91,17 @@ export const summarizeSpend = (slices: SpendSlice[]): SpendSummary => {
     };
 };
 
-export const buildStory = (slices: GitHubSlice[], spend: SpendSlice[] = []): GitStoryData => {
+export const buildStory = (slices: GitHubSlice[], spend: SpendSlice[] = [], year = currentStoryYear()): GitStoryData => {
         const m = mergeSlices(slices);
         const { user, repos, events, prCount, issueCount, reviewCount } = m;
-        const contribData = { contributions: m.contributions };
 
         // A. Velocity & Commits
         const velocityData: { date: string; commits: number }[] = [];
         let totalCommits = 0;
         const weekdayStats = [0, 0, 0, 0, 0, 0, 0]; // Sun-Sat
 
-        const yearData = contribData.contributions || [];
-        yearData.sort((a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime());
+        const yearData = m.contributions.filter(day => day.date.startsWith(`${year}-`));
+        yearData.sort((a, b) => a.date.localeCompare(b.date));
 
         for (const day of yearData) {
             const count = day.count || 0;
@@ -109,11 +109,11 @@ export const buildStory = (slices: GitHubSlice[], spend: SpendSlice[] = []): Git
 
             const dateObj = new Date(day.date);
             velocityData.push({
-                date: dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+                date: dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }),
                 commits: count
             });
 
-            if (count > 0) weekdayStats[dateObj.getDay()] += count;
+            if (count > 0) weekdayStats[dateObj.getUTCDay()] += count;
 
         }
 
@@ -197,7 +197,7 @@ export const buildStory = (slices: GitHubSlice[], spend: SpendSlice[] = []): Git
             repos.forEach((repo: any) => {
                 totalStars += repo.stargazers_count;
                 // Calculate score using modular function
-                const repoScore = calculateRepoScore(repo);
+                const repoScore = calculateRepoScore(repo, year);
                 repoScores.push({ repo, score: repoScore });
             });
         }
@@ -210,7 +210,7 @@ export const buildStory = (slices: GitHubSlice[], spend: SpendSlice[] = []): Git
         bestRepo = topCandidates[0]?.repo || null;
 
         // Calculate language scores using modular function
-        const langScoreMap = calculateLanguageScores(repos);
+        const langScoreMap = calculateLanguageScores(repos, year);
         const topLangScores = getTopLanguages(langScoreMap, 3);
 
         // Calculate the weight of just the top languages (for normalization to 100%)
@@ -292,7 +292,7 @@ export const buildStory = (slices: GitHubSlice[], spend: SpendSlice[] = []): Git
         return {
             username: user.login,
             avatarUrl: user.avatar_url,
-            year: 2025,
+            year,
             totalCommits,
             longestStreak: longestRun(yearData).length,
             busiestDay,

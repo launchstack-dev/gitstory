@@ -4,6 +4,7 @@ import { GitStoryData } from "@/types";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { siteConfig } from "@/lib/config";
+import { resolveStoryYear, storyPath } from "@/lib/storyYear";
 
 interface PageProps {
   params: Promise<{ githubId: string }>;
@@ -12,16 +13,17 @@ interface PageProps {
 
 // Generate dynamic metadata for SEO and social sharing
 export async function generateMetadata({
-  params,
+  params, searchParams,
 }: PageProps): Promise<Metadata> {
   const { githubId } = await params;
 
   // Try to fetch basic user data for metadata
   // We use a lightweight approach here to avoid double-fetching
-  let title = `@${githubId}'s Story`;
-  let description = `Discover @${githubId}'s coding journey - commits, streaks, languages, and more. Every commit tells a story.`;
+  const year = resolveStoryYear((await searchParams).year);
+  const title = `@${githubId}'s ${year} Story`;
+  const description = `Discover @${githubId}'s coding journey - commits, streaks, languages, and more. Every commit tells a story.`;
 
-  const baseUrl = siteConfig.url;
+  const storyUrl = new URL(storyPath(githubId, year), siteConfig.url).toString();
 
   return {
     title,
@@ -29,7 +31,7 @@ export async function generateMetadata({
     openGraph: {
       title: `${title} | GitStory`,
       description,
-      url: `${baseUrl}/${githubId}`,
+      url: storyUrl,
       siteName: "GitStory",
       type: "profile",
     },
@@ -39,13 +41,14 @@ export async function generateMetadata({
       description,
     },
     alternates: {
-      canonical: `${baseUrl}/${githubId}`,
+      canonical: storyUrl,
     },
   };
 }
 
-export default async function StoryPage({ params }: PageProps) {
+export default async function StoryPage({ params, searchParams }: PageProps) {
   const { githubId } = await params;
+  const year = resolveStoryYear((await searchParams).year);
 
   // Fetch data on the server side
   let storyData: GitStoryData | null = null;
@@ -53,7 +56,7 @@ export default async function StoryPage({ params }: PageProps) {
 
   try {
     // Public data only: shared links must never carry credentials.
-    storyData = await fetchUserStory(githubId);
+    storyData = await fetchUserStory(githubId, undefined, year);
   } catch (e) {
     console.error("Failed to fetch story data", e);
     error = e instanceof Error ? e.message : "Failed to load story";

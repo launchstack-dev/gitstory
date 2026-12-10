@@ -45,8 +45,8 @@ const fixture: GitStoryData = {
   },
 };
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ sparse?: string; publicActivity?: string }> }) {
-  const { sparse, publicActivity: showPublicActivity } = await searchParams;
+export default async function Page({ searchParams }: { searchParams: Promise<{ sparse?: string; publicActivity?: string; wide?: string }> }) {
+  const { sparse, publicActivity: showPublicActivity, wide } = await searchParams;
   const data = sparse ? {
     ...fixture, username: "a-very-long-user-name-to-test-small-screens",
     topLanguages: [], topRepos: [], totalCommits: 0, longestStreak: 0, spend: undefined,
@@ -54,6 +54,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   } : showPublicActivity ? {
     ...fixture,
     contributions: contributions.map((day, index) => ({ ...day, count: publicActivity[index] })),
+  } : wide ? {
+    ...fixture,
+    community: { ...fixture.community, totalStars: 1_203_754 },
+    productivity: { timeOfDay: "Afternoon", peakHour: 14 },
   } : fixture;
   return <Suspense><StoryView data={data} /></Suspense>;
 }

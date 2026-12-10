@@ -37,6 +37,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import RightSection from "@/components/RightSection";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useTheme } from "next-themes";
+import { currentStoryYear, storyPath } from "@/lib/storyYear";
 
 export default function HomePage() {
   const router = useRouter();
@@ -44,6 +45,8 @@ export default function HomePage() {
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [username, setUsername] = useState("");
+  const thisYear = currentStoryYear();
+  const [year, setYear] = useState<number | null>(null);
   const [entries, setEntries] = useState<TokenEntry[]>([newEntry()]);
   const [spend, setSpend] = useState<SpendSlice[]>([]);
   const [storyData, setStoryData] = useState<GitStoryData | null>(null);
@@ -89,7 +92,8 @@ export default function HomePage() {
         const headAcct = named.find((a) => a.username.toLowerCase() === head.toLowerCase()) ?? { username: head };
         const data = await fetchStory(
           [headAcct, ...named.filter((a) => a !== headAcct)],
-          spend
+          spend,
+          year ?? currentStoryYear()
         );
         setStoryData(data);
         setShowStory(true);
@@ -129,7 +133,7 @@ export default function HomePage() {
       mutateFetchUserStory();
       return;
     }
-    const url = `/${username}`;
+    const url = storyPath(username.trim(), year ?? undefined);
     router.push(url as `/${string}`);
   };
 
@@ -171,6 +175,20 @@ export default function HomePage() {
                 className="px-6 py-6 text-lg! font-mono text-center placeholder:text-muted-foreground/70"
                 required
               />
+            </Field>
+
+            <Field>
+              <select
+                aria-label="Story year"
+                value={year ?? ""}
+                onChange={(e) => setYear(e.target.value ? Number(e.target.value) : null)}
+                className="w-full rounded-md border bg-transparent px-6 py-3 font-mono text-center"
+              >
+                <option value="">{mounted ? thisYear : "Current year"}</option>
+                {mounted && Array.from({ length: thisYear - 2022 }, (_, i) => thisYear - i - 1).map(y => (
+                  <option key={y} value={y}>{y}</option>
+                ))}
+              </select>
             </Field>
 
             <AccountTokens entries={entries} onEntries={setEntries} spend={spend} onSpend={setSpend} />

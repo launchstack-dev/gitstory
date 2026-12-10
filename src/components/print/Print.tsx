@@ -31,7 +31,7 @@ export function Ledger({ rows, className = "" }: { rows: [ReactNode, ReactNode][
 
 export function Impression({ value }: { value: string | number }) {
   const text = typeof value === "number" ? number(value) : value;
-  return <div className="print-impression" style={{ "--glyphs": Math.max(3, text.length) } as CSSProperties}>
+  return <div className="print-impression" data-dense={text.length >= 8 || undefined} style={{ "--glyphs": Math.max(3, text.length) } as CSSProperties}>
     <span className="print-impression-offset" aria-hidden="true">{text}</span>
     <span className="print-impression-face">{text}</span>
   </div>;

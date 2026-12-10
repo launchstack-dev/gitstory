@@ -8,7 +8,7 @@ export default function StatsSlide({ data }: SlideProps) {
       <div>
         <Impression value={data.totalCommits} />
         <div className="print-label">Total commits</div>
-        <p className="print-note">Letterforms set from your peak hour and commit count · width {width} / weight {weight}</p>
+        <p className="print-note">Letterforms set from your recent peak hour and commit count · width {width} / weight {weight}</p>
       </div>
       <Ledger rows={[
         ["Commits", number(data.totalCommits)],
