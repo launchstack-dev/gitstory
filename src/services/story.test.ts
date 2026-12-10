@@ -63,3 +63,8 @@ test("multiple spend sources add up and appear in the story", () => {
   expect(spend?.peakDay).toEqual({ date: "2025-03-01", tokens: 150 });
   expect(spend?.sources.map(s => s.source)).toEqual(["claude", "codex"]);
 });
+
+test("the longest streak does not count an omitted contribution date as consecutive", () => {
+  const story = buildStory([slice("gapped", [["2025-01-01", 1], ["2025-01-03", 1]], [])]);
+  expect(story.longestStreak).toBe(1);
+});

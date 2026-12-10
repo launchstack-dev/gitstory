@@ -7,6 +7,8 @@ import {
     calculateProductivity
 } from "@/services/scoringAlgorithms";
 
+import { longestRun } from "@/lib/contributionRun";
+
 /* eslint-disable @typescript-eslint/no-explicit-any -- raw GitHub REST payloads are untyped */
 
 // What one GitHub account contributes to a story.
@@ -96,8 +98,6 @@ export const buildStory = (slices: GitHubSlice[], spend: SpendSlice[] = []): Git
         // A. Velocity & Commits
         const velocityData: { date: string; commits: number }[] = [];
         let totalCommits = 0;
-        let currentStreak = 0;
-        let maxStreak = 0;
         const weekdayStats = [0, 0, 0, 0, 0, 0, 0]; // Sun-Sat
 
         const yearData = contribData.contributions || [];
@@ -115,12 +115,6 @@ export const buildStory = (slices: GitHubSlice[], spend: SpendSlice[] = []): Git
 
             if (count > 0) weekdayStats[dateObj.getDay()] += count;
 
-            if (count > 0) {
-                currentStreak++;
-                if (currentStreak > maxStreak) maxStreak = currentStreak;
-            } else {
-                currentStreak = 0;
-            }
         }
 
         const days = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"];
@@ -300,7 +294,7 @@ export const buildStory = (slices: GitHubSlice[], spend: SpendSlice[] = []): Git
             avatarUrl: user.avatar_url,
             year: 2025,
             totalCommits,
-            longestStreak: maxStreak,
+            longestStreak: longestRun(yearData).length,
             busiestDay,
             topLanguages,
             topRepo,

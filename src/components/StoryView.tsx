@@ -1,37 +1,34 @@
 "use client";
 
-import { GitStoryData } from "@/types";
-import { useState, useEffect, useCallback, useMemo, Suspense, useRef } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { ArrowLeft, ChevronLeft, ChevronRight, X, Play, Pause } from "lucide-react";
+import type { CSSProperties } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Moon, Pause, Play, Sun } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useQueryState, parseAsString } from "nuqs";
+import { useTheme } from "next-themes";
+import { parseAsString, useQueryState } from "nuqs";
+import type { GitStoryData } from "@/types";
+import { fabricForYear } from "@/lib/fabric";
+import { inkVars } from "@/lib/ink";
+import { typeProfile } from "@/lib/typeProfile";
+import Fabric, { type SlideId } from "./print/Fabric";
+import { Folio, type SlideProps } from "./print/Print";
 import IntroSlide from "./slides/IntroSlide";
 import StatsSlide from "./slides/StatsSlide";
-import LanguagesSlide from "./slides/LanguagesSlide";
-import ReposSlide from "./slides/ReposSlide";
-import OutroSlide from "./slides/OutroSlide";
+import StreakSlide from "./slides/StreakSlide";
+import CompositionSlide from "./slides/CompositionSlide";
 import ProductivitySlide from "./slides/ProductivitySlide";
 import VelocitySlide from "./slides/VelocitySlide";
-import CompositionSlide from "./slides/CompositionSlide";
+import LanguagesSlide from "./slides/LanguagesSlide";
 import TopicsSlide from "./slides/TopicsSlide";
+import ReposSlide from "./slides/ReposSlide";
 import CommunitySlide from "./slides/CommunitySlide";
-import ArchetypeSlide from "./slides/ArchetypeSlide";
-import StreakSlide from "./slides/StreakSlide";
 import SpendSlide from "./slides/SpendSlide";
-import { Button } from "./ui/button";
-import { AnimatedThemeToggler } from "./custom/animated-theme-toggler";
-import { Skeleton } from "./ui/skeleton";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { cn } from "@/lib/utils";
+import ArchetypeSlide from "./slides/ArchetypeSlide";
+import OutroSlide from "./slides/OutroSlide";
 
-interface StoryViewProps {
-  data: GitStoryData;
-}
-
-const SLIDE_DURATION = 10 * 1000; // 10 seconds per slide
-
-const ALL_SLIDES: { id: string; component: React.ComponentType<{ data: GitStoryData; isActive: boolean }>; when?: (d: GitStoryData) => boolean }[] = [
+const SLIDE_DURATION = 10_000;
+const ALL_SLIDES: { id: SlideId; component: React.ComponentType<SlideProps>; when?: (data: GitStoryData) => boolean }[] = [
   { id: "intro", component: IntroSlide },
   { id: "stats", component: StatsSlide },
   { id: "streak", component: StreakSlide },
@@ -42,260 +39,122 @@ const ALL_SLIDES: { id: string; component: React.ComponentType<{ data: GitStoryD
   { id: "topics", component: TopicsSlide },
   { id: "repos", component: ReposSlide },
   { id: "community", component: CommunitySlide },
-  { id: "spend", component: SpendSlide, when: (d) => !!d.spend },
+  { id: "spend", component: SpendSlide, when: data => !!data.spend },
   { id: "archetype", component: ArchetypeSlide },
   { id: "outro", component: OutroSlide },
 ];
 
-export default function StoryView({ data }: StoryViewProps) {
-  const slides = useMemo(() => ALL_SLIDES.filter((x) => !x.when || x.when(data)), [data]);
-  const isMobile = useIsMobile();
-  const [slideParam, setSlideParam] = useQueryState(
-    "slide",
-    parseAsString.withDefault("intro")
-  );
-  const [isPaused, setIsPaused] = useState(false);
-  const [progress, setProgress] = useState(0); // 0 to 1 progress for current slide
+const Slide = memo(function Slide({ component: Component, data, onNext }: SlideProps & {
+  component: React.ComponentType<SlideProps>;
+}) {
+  return <Component data={data} onNext={onNext} />;
+});
+
+function StoryProgress({ slides, index, paused, next }: {
+  slides: typeof ALL_SLIDES; index: number; paused: boolean; next: () => void;
+}) {
+  const active = useRef<HTMLDivElement>(null);
+  const elapsed = useRef(0);
+  useEffect(() => {
+    if (paused) return;
+    const started = performance.now() - elapsed.current;
+    let frame = 0;
+    const animate = (now: number) => {
+      elapsed.current = Math.max(0, now - started);
+      const progress = Math.min(1, elapsed.current / SLIDE_DURATION);
+      active.current?.style.setProperty("--print-progress", String(progress));
+      if (progress < 1) frame = requestAnimationFrame(animate);
+      else next();
+    };
+    frame = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frame);
+  }, [paused, next]);
+
+  return <div className="print-progress" aria-hidden="true">
+    {slides.map((slide, i) => <div key={slide.id}><div
+      ref={i === index ? active : undefined}
+      style={{ "--print-progress": i < index ? 1 : 0 } as CSSProperties}
+    /></div>)}
+  </div>;
+}
+
+export default function StoryView({ data }: { data: GitStoryData }) {
+  const slides = useMemo(() => ALL_SLIDES.filter(slide => !slide.when || slide.when(data)), [data]);
+  const cells = useMemo(() => fabricForYear(data.year, data.contributions), [data]);
+  const style = useMemo(() => {
+    const profile = typeProfile(data);
+    return { ...inkVars(data), "--print-width": profile.width, "--print-weight": profile.weight } as CSSProperties;
+  }, [data]);
+  const [slideParam, setSlideParam] = useQueryState("slide", parseAsString.withDefault("intro"));
+  const [paused, setPaused] = useState(false);
   const router = useRouter();
+  const { resolvedTheme, setTheme } = useTheme();
+  const reduced = useReducedMotion();
+  const index = Math.max(0, slides.findIndex(slide => slide.id === slideParam));
+  const current = slides[index];
 
-  // Refs for tracking time
-  const startTimeRef = useRef<number>(0);
-  const elapsedTimeRef = useRef<number>(0);
-  const animationFrameRef = useRef<number>(0);
+  const next = useCallback(() => {
+    if (index < slides.length - 1) void setSlideParam(slides[index + 1].id);
+  }, [index, slides, setSlideParam]);
+  const previous = useCallback(() => {
+    if (index > 0) void setSlideParam(slides[index - 1].id);
+  }, [index, slides, setSlideParam]);
 
-  // Find the current index based on the slide param
-  const currentIndex = useMemo(() => {
-    const index = slides.findIndex((slide) => slide.id === slideParam);
-    return index >= 0 ? index : 0;
-  }, [slideParam, slides]);
-
-  // Update the URL when changing slides
-  const setCurrentIndex = useCallback(
-    (indexOrUpdater: number | ((prev: number) => number)) => {
-      const newIndex =
-        typeof indexOrUpdater === "function"
-          ? indexOrUpdater(currentIndex)
-          : indexOrUpdater;
-      const slideId = slides[newIndex]?.id ?? "intro";
-      setSlideParam(slideId);
-    },
-    [currentIndex, setSlideParam]
-  );
-
-  const nextSlide = useCallback(() => {
-    if (currentIndex < slides.length - 1) {
-      setCurrentIndex((prev) => prev + 1);
-    } else {
-      // End of story
-      // Maybe show replay or exit?
-      // For now, let's just loop or stay on last slide
-    }
-  }, [currentIndex, setCurrentIndex]);
-
-  const prevSlide = useCallback(() => {
-    if (currentIndex > 0) {
-      setCurrentIndex((prev) => prev - 1);
-    }
-  }, [currentIndex, setCurrentIndex]);
-
-  // Keyboard navigation
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Ignore if user is typing in an input field
-      if (
-        e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLTextAreaElement
-      ) {
-        return;
-      }
-
-      switch (e.key) {
-        case "ArrowRight":
-        case "ArrowDown":
-          e.preventDefault();
-          nextSlide();
-          break;
-        case "ArrowLeft":
-        case "ArrowUp":
-          e.preventDefault();
-          prevSlide();
-          break;
-        case " ": // Space bar
-          e.preventDefault();
-          setIsPaused((prev) => !prev);
-          break;
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+        target?.closest("input, textarea, select, [contenteditable], [role=menuitem]")) return;
+      if (["ArrowRight", "ArrowDown"].includes(event.key)) { event.preventDefault(); next(); }
+      if (["ArrowLeft", "ArrowUp"].includes(event.key)) { event.preventDefault(); previous(); }
+      if (event.key === " " && (!target?.closest("button, a") || target.closest("[data-story-nav]"))) {
+        event.preventDefault();
+        setPaused(value => !value);
       }
     };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [next, previous]);
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [nextSlide, prevSlide]);
-
-  // Reset progress when slide changes
-  useEffect(() => {
-    setProgress(0);
-    elapsedTimeRef.current = 0;
-  }, [currentIndex]);
-
-  // Progress animation with pause/resume support
-  useEffect(() => {
-    if (isPaused) {
-      // When pausing, cancel the animation frame
-      cancelAnimationFrame(animationFrameRef.current);
-      return;
-    }
-
-    // Start or resume the animation
-    startTimeRef.current = performance.now() - elapsedTimeRef.current;
-
-    const animate = (currentTime: number) => {
-      const elapsed = currentTime - startTimeRef.current;
-      elapsedTimeRef.current = elapsed;
-      const newProgress = Math.min(elapsed / SLIDE_DURATION, 1);
-      setProgress(newProgress);
-
-      if (newProgress < 1) {
-        animationFrameRef.current = requestAnimationFrame(animate);
-      } else {
-        // Move to next slide when complete
-        nextSlide();
-      }
-    };
-
-    animationFrameRef.current = requestAnimationFrame(animate);
-
-    return () => cancelAnimationFrame(animationFrameRef.current);
-  }, [isPaused, currentIndex, nextSlide]);
-
-  const CurrentSlideComponent = slides[currentIndex].component;
-
-  return (
-    <div className="relative w-full h-[100dvh] mx-auto bg-background shadow-2xl overflow-hidden text-foreground">
-      {/* Progress Bars */}
-      <div className="absolute top-2 md:top-4 left-2 md:left-4 right-2 md:right-4 z-50 flex gap-1.5 h-1 mix-blend-difference">
-        {slides.map((slide, index) => (
-          <div
-            key={slide.id}
-            className="flex-1 bg-white/30 rounded-full overflow-hidden h-full"
-          >
-            <div
-              className="h-full bg-white transition-none"
-              style={{
-                width:
-                  index < currentIndex
-                    ? "100%"
-                    : index === currentIndex
-                      ? `${progress * 100}%`
-                      : "0%",
-              }}
-            />
-          </div>
-        ))}
+  return <div className="print-story" style={style} data-story-slide={current.id}>
+    <StoryProgress key={current.id} slides={slides} index={index} paused={paused} next={next} />
+    <header className="print-chrome">
+      <button type="button" className="print-action" onClick={() => router.push("/")} aria-label="Exit story"><ArrowLeft size={16} /><span>Exit</span></button>
+      <span className="print-masthead">GitStory <span> / </span> {data.year} edition</span>
+      <div className="print-controls">
+        <button type="button" className="print-action print-icon" onClick={() => setPaused(value => !value)} aria-label={paused ? "Play" : "Pause"}>
+          {paused ? <Play size={16} /> : <Pause size={16} />}
+        </button>
+        <button type="button" className="print-action print-icon" aria-label="Toggle theme" onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
+          <Sun size={16} className="print-theme-sun" /><Moon size={16} className="print-theme-moon" />
+        </button>
       </div>
-
-      {/* Close Button */}
-      <Button
-        variant="outline"
-        size={isMobile ? "icon" : "sm"}
-        className={cn(
-          "absolute top-8 left-4 z-50 bg-background/20 backdrop-blur-md border-white/10 hover:bg-background/40"
-        )}
-        onClick={() => router.push("/")}
-      >
-        <ArrowLeft className="w-4 h-4 mr-1" /> <span className="hidden md:inline">Exit</span>
-      </Button>
-
-      {/* Top Right Controls */}
-      <div className="absolute top-8 right-4 z-50 flex items-center gap-2">
-        {/* Play/Pause Button */}
-        <Button
-          variant="ghost"
-          size="icon"
-          className="bg-background/20 backdrop-blur-md border-white/10 hover:bg-background/40 cursor-pointer"
-          onClick={() => setIsPaused((prev) => !prev)}
-          aria-label={isPaused ? "Play" : "Pause"}
+    </header>
+    <Fabric cells={cells} slide={current.id} />
+    <div className="print-stage" onClick={event => {
+      if (event.defaultPrevented || event.detail === 0 ||
+        (event.target instanceof Element && event.target.closest("button, a, input, textarea, select, [role=menuitem]"))) return;
+      const frame = event.currentTarget.getBoundingClientRect();
+      const edge = frame.width * (window.matchMedia("(min-width: 768px)").matches ? 0.1 : 0.15);
+      if (event.clientX < frame.left + edge) previous();
+      else if (event.clientX > frame.right - edge) next();
+    }}>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={current.id} className="print-page" data-print-page={current.id}
+          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
+          transition={{ duration: reduced ? 0.16 : 0.22, ease: reduced ? "easeOut" : t => Math.floor(t * 5) / 5 }}
         >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={isPaused ? "play" : "pause"}
-              initial={{ scale: 0.5, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.5, opacity: 0 }}
-              transition={{ duration: 0.15 }}
-            >
-              {isPaused ? (
-                <Play className="w-4 h-4" />
-              ) : (
-                <Pause className="w-4 h-4" />
-              )}
-            </motion.div>
-          </AnimatePresence>
-        </Button>
-
-        {/* Animated Theme Toggle Button */}
-        <Suspense fallback={<Skeleton />}>
-          <AnimatedThemeToggler />
-        </Suspense>
-      </div>
-
-      {/* Slide Content */}
-      <div className="w-full h-full">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentIndex}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="w-full h-full"
-          >
-            <CurrentSlideComponent data={data} isActive={currentIndex === currentIndex} />
-          </motion.div>
-        </AnimatePresence>
-      </div>
-
-      {/* Navigation Areas */}
-      {/* Previous Slide Trigger */}
-      {currentIndex > 0 && (
-        <div
-          className="absolute inset-y-0 left-0 w-[15%] md:w-[10%] z-40 outline-none focus:outline-none flex items-center justify-start group cursor-pointer"
-          onClick={(e) => {
-            e.stopPropagation();
-            prevSlide();
-          }}
-        >
-          {/* Mobile indicator (faint line) */}
-          <div className="absolute left-2 top-1/2 -translate-y-1/2 h-12 w-1 bg-foreground/10 rounded-full md:hidden opacity-0 group-active:opacity-100 transition-opacity" />
-
-          <button
-            className="ml-4 p-2 rounded-full bg-background/20 hover:bg-foreground/10 backdrop-blur-md text-foreground/50 hover:text-foreground transition-all opacity-0 group-hover:opacity-100 hidden md:block"
-            aria-label="Previous Slide"
-          >
-            <ChevronLeft size={32} />
-          </button>
-        </div>
-      )}
-
-      {/* Next Slide Trigger */}
-      {currentIndex < slides.length - 1 && (
-        <div
-          className="absolute inset-y-0 right-0 w-[15%] md:w-[10%] z-40 outline-none focus:outline-none flex items-center justify-end group cursor-pointer"
-          onClick={(e) => {
-            e.stopPropagation();
-            nextSlide();
-          }}
-        >
-          {/* Mobile indicator (faint line) */}
-          <div className="absolute right-2 top-1/2 -translate-y-1/2 h-12 w-1 bg-foreground/10 rounded-full md:hidden opacity-0 group-active:opacity-100 transition-opacity" />
-
-          <button
-            className="mr-4 p-2 rounded-full bg-background/20 hover:bg-foreground/10 backdrop-blur-md text-foreground/50 hover:text-foreground transition-all opacity-0 group-hover:opacity-100 hidden md:block"
-            aria-label="Next Slide"
-          >
-            <ChevronRight size={32} />
-          </button>
-        </div>
-      )}
+          <Folio.Provider value={index + 1}><Slide component={current.component} data={data} onNext={next} /></Folio.Provider>
+        </motion.div>
+      </AnimatePresence>
     </div>
-  );
+    {index > 0 && <button type="button" className="print-tap print-tap-prev" data-story-nav aria-label="Previous Slide" onClick={previous}><ChevronLeft size={21} /></button>}
+    {index < slides.length - 1 && <button type="button" className="print-tap print-tap-next" data-story-nav aria-label="Next Slide" onClick={next}><ChevronRight size={21} /></button>}
+    <footer className="print-colophon">
+      <span><i /><i /> Two-ink edition</span>
+      <span>{String(index + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}</span>
+    </footer>
+  </div>;
 }
