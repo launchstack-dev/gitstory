@@ -22,3 +22,9 @@ test("ties select the first chronological run, gaps never connect", () => {
   ])).toEqual(["2025-01-02"]);
   expect(fabricForYear(2025, []).filter(cell => cell.lit)).toHaveLength(0);
 });
+
+test("the demo uses one UTC date per day and highlights the same streak it reports", async () => {
+  const { MOCK_DATA } = await import("./constants");
+  expect(new Set(MOCK_DATA.contributions.map(day => day.date)).size).toBe(365);
+  expect(fabricForYear(MOCK_DATA.year, MOCK_DATA.contributions).filter(cell => cell.lit)).toHaveLength(MOCK_DATA.longestStreak);
+});

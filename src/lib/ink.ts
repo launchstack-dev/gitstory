@@ -1,7 +1,7 @@
 import type { GitStoryData } from "@/types";
 
 export const PAPER = { light: "#f8efdd", dark: "#201c20" };
-export const DEFAULT_INKS = { a: "#4350b5", b: "#b34b29" };
+export const DEFAULT_INKS = { a: "#4d70cc", b: "#ba502e" };
 export type PrintMode = keyof typeof PAPER;
 type Triple = [number, number, number];
 

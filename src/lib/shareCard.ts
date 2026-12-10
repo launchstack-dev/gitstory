@@ -1,6 +1,8 @@
 import type { GitStoryData } from "@/types";
 import { fabricForYear, FABRIC_WIDTH } from "./fabric";
 import { inkPair, PAPER, textInk, type PrintMode } from "./ink";
+import { typeProfile } from "./typeProfile";
+import { siteConfig } from "./config";
 
 export const CARD_WIDTH = 640;
 export const CARD_HEIGHT = 496;
@@ -63,6 +65,8 @@ function printAvatar(context: CanvasRenderingContext2D, image: HTMLImageElement 
 
 /** Preview and export use the same two transparent ink plates. No DOM capture or foreignObject. */
 export async function drawShareCard(canvas: HTMLCanvasElement, data: GitStoryData, mode: PrintMode) {
+  const generatedAt = new Date();
+  const profile = typeProfile(data);
   const styles = getComputedStyle(canvas);
   const family = (variable: string, fallback: string) => (canvas.style.getPropertyValue(variable) || styles.getPropertyValue(variable)).trim().split(",")[0] || fallback;
   const serif = family("--font-instrument-serif", "Georgia");
@@ -71,14 +75,14 @@ export async function drawShareCard(canvas: HTMLCanvasElement, data: GitStoryDat
   const avatarPromise = loadAvatar(data.avatarUrl);
   const fontReady = await Promise.allSettled([
     document.fonts.load(`italic 46px ${serif}`, `@${data.username}`),
-    document.fonts.load(`750 83px ${sans}`, "0123456789,"),
+    document.fonts.load(`${profile.weight} 83px ${sans}`, "0123456789,"),
     document.fonts.load(`17px ${mono}`, "GITSTORY 0123456789"),
   ]);
   const available = (index: number, family: string, fallback: string) => fontReady[index].status === "fulfilled" ? family : fallback;
   const serifFace = available(0, serif, "Georgia");
   const monoFace = available(2, mono, "monospace");
   const serifFont = `italic 46px ${serifFace}`;
-  const heroFont = `750 83px ${available(1, sans, "sans-serif")}`;
+  const heroFont = `${profile.weight} 83px ${available(1, sans, "sans-serif")}`;
   const monoFont = `17px ${monoFace}`;
   const a = document.createElement("canvas"), b = document.createElement("canvas");
   const first = plate(a), second = plate(b);
@@ -105,15 +109,23 @@ export async function drawShareCard(canvas: HTMLCanvasElement, data: GitStoryDat
   text(first, data.archetype, 32, 128, monoFont);
   const joined = Date.parse(data.joinedAt);
   if (Number.isFinite(joined)) {
-    const elapsed = Math.max(0, Math.floor((Date.now() - joined) / 86_400_000));
+    const elapsed = Math.max(0, Math.floor((+generatedAt - joined) / 86_400_000));
     const years = Math.floor(elapsed / 365), days = elapsed % 365;
     first.textAlign = "right";
     text(first, `JOINED ${years ? `${years}Y ` : ""}${days}D AGO`, 608, 39, monoFont, 280);
     first.textAlign = "left";
   }
   const total = data.totalCommits.toLocaleString("en-US");
-  text(first, total, 31, 219, heroFont, 350);
-  text(second, total, 34, 220, heroFont, 350);
+  const stretch = profile.width / 100;
+  const headline = (context: CanvasRenderingContext2D, x: number, y: number) => {
+    context.save();
+    context.translate(x, y);
+    context.scale(stretch, 1);
+    text(context, total, 0, 0, heroFont, 350 / stretch);
+    context.restore();
+  };
+  headline(first, 31, 219);
+  headline(second, 34, 220);
   text(first, "COMMITS", 36, 249, monoFont);
   text(first, "TOP LANGUAGE", 402, 160, monoFont, 203);
   text(second, data.topLanguages[0]?.name ?? "Polyglot", 402, 186, `italic 29px ${serifFace}`, 203);
@@ -158,8 +170,12 @@ export async function drawShareCard(canvas: HTMLCanvasElement, data: GitStoryDat
     (i % 2 ? second : first).fillRect(170 + 12 * i, 459 - height, 9, height);
   });
   first.textAlign = "right";
-  text(first, "GITSTORY", 608, 455, monoFont);
+  text(first, new URL(siteConfig.url).host, 608, 455, monoFont, 280);
   rule(first, 472);
+  const printDate = generatedAt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  const printTime = generatedAt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true });
+  first.textAlign = "center";
+  text(first, `${printDate} · ${printTime}`, 320, 488, `12px ${monoFace}`);
   const output = plate(canvas);
   output.fillStyle = paper;
   output.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);

@@ -1,16 +1,13 @@
 import { GitStoryData } from "@/types";
+import { longestRun } from "@/lib/contributionRun";
 
 export const SLIDE_DURATION_MS = 6000; // 6 seconds per slide
 
 const generateYearlyData = () => {
   const data = [];
-  const startDate = new Date('2025-01-01');
-
   for (let i = 0; i < 365; i++) {
-    const currentDate = new Date(startDate);
-    currentDate.setDate(startDate.getDate() + i);
-
-    const dayOfWeek = currentDate.getDay();
+    const currentDate = new Date(Date.UTC(2025, 0, i + 1));
+    const dayOfWeek = currentDate.getUTCDay();
     const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
 
     let commitCount = 0;
@@ -31,41 +28,28 @@ const generateYearlyData = () => {
     }
 
     data.push({
-      date: currentDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+      isoDate: currentDate.toISOString().slice(0, 10),
+      date: currentDate.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }),
+      dayOfWeek,
       commits: commitCount,
     });
   }
   return data;
 };
 
-const velocityData = generateYearlyData();
-const totalCommits = velocityData.reduce((acc, curr) => acc + curr.commits, 0);
-
-// Calculate realistic streak and weekday stats
-let currentStreak = 0;
-let maxStreak = 0;
+const days = generateYearlyData();
+const velocityData = days.map(({ date, commits }) => ({ date, commits }));
+const contributions = days.map(({ isoDate, commits }) => ({ date: isoDate, count: commits }));
+const totalCommits = days.reduce((total, day) => total + day.commits, 0);
 const weekdayStats = [0, 0, 0, 0, 0, 0, 0];
-
-velocityData.forEach((day, index) => {
-  // Reconstruct date roughly for mock
-  const date = new Date('2025-01-01');
-  date.setDate(date.getDate() + index);
-
-  if (day.commits > 0) {
-    weekdayStats[date.getDay()] += day.commits;
-    currentStreak++;
-    if (currentStreak > maxStreak) maxStreak = currentStreak;
-  } else {
-    currentStreak = 0;
-  }
-});
+for (const day of days) weekdayStats[day.dayOfWeek] += day.commits;
 
 export const MOCK_DATA: GitStoryData = {
   username: "creative-dev",
   avatarUrl: "https://picsum.photos/200/200",
   year: 2025,
   totalCommits: totalCommits,
-  longestStreak: maxStreak || 12,
+  longestStreak: longestRun(contributions).length,
   busiestDay: "Thursdays",
   topLanguages: [
     { name: "Python", color: "#3572A5", percentage: 55, count: 55 },
@@ -141,19 +125,6 @@ export const MOCK_DATA: GitStoryData = {
     totalStars: 4500,
     totalRepos: 42
   },
-  // Generate contributions in the correct format for ActivityCalendar
-  contributions: (() => {
-    const contribs = [];
-    const startDate = new Date('2025-01-01');
-    for (let i = 0; i < 365; i++) {
-      const currentDate = new Date(startDate);
-      currentDate.setDate(startDate.getDate() + i);
-      contribs.push({
-        date: currentDate.toISOString().split('T')[0], // YYYY-MM-DD format
-        count: velocityData[i]?.commits || 0
-      });
-    }
-    return contribs;
-  })(),
+  contributions,
   joinedAt: "2022-03-15T10:30:00Z" // Mock join date ~3 years ago
 };

@@ -198,6 +198,13 @@ test("the original side tap area advances the story", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 693 });
   await page.goto("/");
   await page.getByRole("button", { name: "Pause" }).click();
+  const next = page.getByRole("button", { name: "Next Slide" });
+  await next.focus();
+  await next.press("Space");
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expectPage(page, "intro");
+  await next.press("Space");
+  await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
   await page.mouse.click(350, 340);
   await expectPage(page, "stats");
   await page.mouse.click(40, 340);

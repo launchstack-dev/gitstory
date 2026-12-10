@@ -135,3 +135,12 @@ test("nearby red hues still produce two saturated inks after gamut mapping", () 
   expect(hexToOklch(b).c).toBeGreaterThanOrEqual(0.12);
   expect(hueGap(hexToOklch(a).h, hexToOklch(b).h)).toBeGreaterThanOrEqual(50);
 });
+
+test("default pigments use the same lightness and chroma bounds as language inks", () => {
+  for (const color of Object.values(DEFAULT_INKS)) {
+    const { l, c } = hexToOklch(color);
+    expect(l).toBeGreaterThanOrEqual(0.55);
+    expect(l).toBeLessThanOrEqual(0.75);
+    expect(c).toBeGreaterThanOrEqual(0.12);
+  }
+});

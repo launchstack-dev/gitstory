@@ -107,7 +107,7 @@ export default function StoryView({ data }: { data: GitStoryData }) {
         target?.closest("input, textarea, select, [contenteditable], [role=menuitem]")) return;
       if (["ArrowRight", "ArrowDown"].includes(event.key)) { event.preventDefault(); next(); }
       if (["ArrowLeft", "ArrowUp"].includes(event.key)) { event.preventDefault(); previous(); }
-      if (event.key === " " && !target?.closest("button, a")) {
+      if (event.key === " " && (!target?.closest("button, a") || target.closest("[data-story-nav]"))) {
         event.preventDefault();
         setPaused(value => !value);
       }
@@ -150,8 +150,8 @@ export default function StoryView({ data }: { data: GitStoryData }) {
         </motion.div>
       </AnimatePresence>
     </div>
-    {index > 0 && <button type="button" className="print-tap print-tap-prev" aria-label="Previous Slide" onClick={previous}><ChevronLeft size={21} /></button>}
-    {index < slides.length - 1 && <button type="button" className="print-tap print-tap-next" aria-label="Next Slide" onClick={next}><ChevronRight size={21} /></button>}
+    {index > 0 && <button type="button" className="print-tap print-tap-prev" data-story-nav aria-label="Previous Slide" onClick={previous}><ChevronLeft size={21} /></button>}
+    {index < slides.length - 1 && <button type="button" className="print-tap print-tap-next" data-story-nav aria-label="Next Slide" onClick={next}><ChevronRight size={21} /></button>}
     <footer className="print-colophon">
       <span><i /><i /> Two-ink edition</span>
       <span>{String(index + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}</span>
